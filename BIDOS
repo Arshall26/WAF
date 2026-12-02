@@ -1,11 +1,110 @@
-Module 2 : Le Workflow de Déploiement (Modifier une Policy)Ce module décrit la procédure complète pour modifier une WAF Policy existante, depuis ton poste local jusqu'à son application en production sur Azure via Terraform Enterprise (TFE).2.1 Préparation et modification locale (VS Code / Bitbucket)Avant toute modification, assure-toi de toujours partir de la dernière version du code pour éviter les conflits Git.Mettre à jour ton dépôt localOuvre le dépôt dans VS Code, ouvre le terminal intégré et récupère les dernières modifications :Bashgit pull origin main
-(Adapte le nom de la branche si tu travailles sur une branche spécifique).Identifier et ouvrir le bon fichier .tfDans l'explorateur de fichiers à gauche, repère le fichier correspondant à l'URL de l'application concernée (ex : waf_sgef_sgmarkets_com.tf).[SCREEN : Arborescence VS Code montrant la liste des fichiers waf_*.tf avec un fichier sélectionné]Appliquer ta modificationModifie uniquement le bloc concerné (ex : ajout d'une custom_rules, ajustement de policy_settings, ajout d'une exclusion).Bonne pratique : Vérifie la syntaxe et l'indentation avant de sauvegarder (Ctrl + S).Pousser les changements vers BitbucketDepuis l'onglet Source Control de VS Code (ou via le terminal), rédige un message de commit clair qui mentionne le numéro de ticket et l'action effectuée :Bashgit add .
-git commit -m "INC12345 - Ajout exclusion WAF sur sgef.sgmarkets.com"
-git push origin main
-[SCREEN : Onglet Source Control dans VS Code montrant le diff d'une modification et le bouton Commit / Sync Changes]2.2 Les 3 règles critiques à ne JAMAIS casser dans le codeNos fichiers .tf contiennent des mécanismes de protection indispensables pour compenser les décalages entre le portail Azure et la version du provider Terraform utilisée sur TFE.Élément dans le .tfPourquoi il est làRègle à respecterBloc lifecycle { ignore_changes }Empêche Terraform de supprimer la règle HTTPDDoSRuleSet (en preview sur le portail) et les versions récentes de moteurs.Ne jamais le supprimer. Laisse-le toujours en bas de la ressource.Versions des Rule Sets (2.1 / 1.0)Le provider TFE rejette les versions 2.2 (DRS) et 1.1 (BotManager) lors de la validation du code.Ne jamais monter ces versions manuellement dans le .tf sans validation préalable d'une mise à jour du provider.Bloc tags (Gouvernance)Les tags (bu, cia, entity, env, description) sont imposés par les Azure Policies de la Landing Zone.Ne pas les effacer, sinon Terraform tentera de les supprimer à chaque déploiement (Configuration Drift).Terraform  # Exemple de bloc de protection à conserver en bas de chaque ressource
-  lifecycle {
-    ignore_changes = [
-      managed_rules[0].managed_rule_set
-    ]
+Module 3 : Le Run Sécurité — Traiter un ticket de blocage (Faux Positif 403)
+Mise en situation : Tu viens de recevoir un ticket d'incident (ServiceNow / Jira / Teams) d'une équipe métier GEFA ou SGEF. L'utilisateur te dit : « Je n'arrive plus à accéder à l'application / à valider mon formulaire », avec en pièce jointe une capture d'écran d'erreur, l'URL concernée et l'heure approximative du blocage.
+
+Voici la marche à suivre exacte, étape par étape, pour diagnostiquer et débloquer la situation proprement.
+
+3.1 Étape 1 : Le triage rapide (WAF Azure vs Proxy Skyhigh)
+Avant même d'ouvrir Azure, regarde attentivement la capture d'écran fournie dans le ticket pour confirmer que le blocage vient bien de notre périmètre.
+
+Page blanche 403 Forbidden (avec mention Microsoft-Azure-Application-Gateway/v2) ➔ C'est un blocage WAF Azure (trafic entrant). Passe à l'étape 3.2.
+
+Page HTML avec logo Skyhigh Secure Web Gateway (Blocked by URL Filter Database) ➔ C'est le Proxy interne (trafic sortant). Le WAF Azure n'est pas concerné : il faut traiter la demande côté Skyhigh (whitelist d'URL sortante).
+
+[SCREEN : Exemple d'une capture d'écran d'erreur 403 Forbidden générée par l'Azure Application Gateway]
+
+3.2 Étape 2 : Identifier la règle bloquante dans Log Analytics (KQL)
+Maintenant que tu sais que c'est le WAF Azure qui a bloqué la requête, tu dois trouver quelle règle exacte a déclenché le blocage et quel champ de la requête a été jugé suspect.
+
+Ouvrir Log Analytics
+Connecte-toi au Portail Azure, sélectionne la souscription concernée (SGEF ou GEFA), ouvre le Log Analytics Workspace associé à l'Application Gateway, puis clique sur Logs dans le menu de gauche.[SCREEN : Portail Azure - Menu Log Analytics Workspace > Logs]
+
+Exécuter la requête KQL d'investigation
+Copie-colle cette requête dans l'éditeur, remplace l'URL (hostname_s) par celle du ticket, ajuste la plage de temps (ex : ago(24h)), puis clique sur Run :
+
+Extrait de code
+AzureDiagnostics
+| where TimeGenerated > ago(24h)
+| where Category == "ApplicationGatewayFirewallLog"
+| where hostname_s == "sgef.sgmarkets.com" // <-- Remplacer par l'URL du ticket
+| where action_s == "Blocked"
+| project TimeGenerated, clientIp_s, requestUri_s, ruleSetType_s, ruleGroup_s, ruleId_s, Message, details_data_s, details_matches_s
+| order by TimeGenerated desc
+| take 50
+[SCREEN : Requête KQL saisie dans Log Analytics avec le tableau de résultats en dessous]
+
+Lire le résultat et relever les 4 infos clés
+Clique sur la ligne correspondant à l'heure du ticket pour déplier les détails et note ces 4 valeurs :
+
+ruleGroup_s : Le groupe de règles (ex : REQUEST-930-APPLICATION-ATTACK-LFI ou REQUEST-942-APPLICATION-ATTACK-SQLI).
+
+ruleId_s : L'identifiant exact de la règle qui a bloqué (ex : 930130).
+
+Message : La raison du blocage (ex : Restricted File Access Attempt).
+
+details_matches_s / details_data_s : L'élément précis de la requête qui a déclenché le WAF (ex : un nom de champ JSON, un RequestHeader, un RequestCookie, ou un paramètre d'URL RequestArg).
+
+[SCREEN : Détail d'une ligne de log dépliée dans Log Analytics avec surlignage sur ruleGroup_s, ruleId_s et details_matches_s]
+
+3.3 Étape 3 : Appliquer la remédiation dans Terraform
+Ouvre le dépôt Bitbucket dans VS Code et ouvre le fichier .tf correspondant à l'URL du ticket (ex : waf_sgef_sgmarkets_com.tf). Tu as deux options selon ce que tu as trouvé dans les logs.
+
+Méthode A : L'Exclusion ciblée (Recommandée — La plus sécurisée)
+À utiliser en priorité lorsque le blocage vient d'un champ précis (ex : un cookie d'authentification ou un paramètre de formulaire qui contient des caractères spéciaux). Cela laisse la règle active pour le reste de l'application.
+
+Ajoute un bloc exclusion directement dans le bloc managed_rules de ton fichier .tf :
+
+Terraform
+  managed_rules {
+    # Ajout d'une exclusion chirurgicale
+    exclusion {
+      match_variable          = "RequestArgNames" # ou RequestHeaderNames, RequestCookieNames, RequestArgValues
+      selector_match_operator = "Equals"          # ou Contains, StartsWith, EndsWith
+      selector                = "nom_du_champ_fautif"
+
+      excluded_rule_set {
+        type    = "Microsoft_DefaultRuleSet"
+        version = "2.1"
+        rule_group {
+          rule_group_name = "REQUEST-930-APPLICATION-ATTACK-LFI" # Valeur de ruleGroup_s
+          excluded_rules  = ["930130"]                           # Valeur de ruleId_s
+        }
+      }
+    }
+
+    managed_rule_set {
+      type    = "Microsoft_DefaultRuleSet"
+      version = "2.1"
+    }
   }
-[SCREEN : Capture d'un bloc lifecycle { ignore_changes } dans un fichier .tf sur VS Code]2.3 Validation et déploiement sur Terraform Enterprise (TFE)Dès que ton git push arrive sur Bitbucket, Terraform Enterprise détecte le changement et déclenche automatiquement un Plan sur le Workspace associé (SGEF ou GEFA).Ouvrir le Run en coursConnecte-toi à Terraform Enterprise, sélectionne le Workspace cible (SGEF ou GEFA), puis clique sur l'onglet Runs. Le run déclenché par ton commit apparaît tout en haut de la liste.[SCREEN : Interface TFE - Onglet Runs montrant un run récent en statut "Planned" / "Needs Confirmation"]Analyser le terraform plan (Étape obligatoire)Clique sur le run, puis déplie la section Plan finished. Avant de valider quoi que ce soit, vérifie les deux points suivants :Le compteur en bas du plan : Il doit impérativement afficher 0 to destroy. Une modification de règle doit uniquement apparaître en to change (~ update in-place).Le détail des lignes modifiées :+ (vert) : Ce qui va être ajouté.~ (jaune) : Ce qui va être modifié sur place.- (rouge) : Ce qui va être supprimé. Vérifie que rien d'inattendu (comme une règle custom existante) n'est supprimé.[SCREEN : Détail d'un Plan TFE montrant la ligne "Plan: 0 to add, 1 to change, 0 to destroy" et le diff coloré]Arrêt immédiat si 'to destroy' est supérieur à 0Si le plan affiche 1 to destroy (ou un -/+ replace sur une WAF Policy), ne clique jamais sur Confirm & Apply. Clique sur Discard Run et vérifie ton code : tu as probablement renommé une ressource ou modifié un paramètre immuable.Appliquer la modification (Confirm & Apply)Si le plan correspond exactement à ton besoin et affiche 0 to destroy :Descends en bas de la page du run.Clique sur le bouton Confirm & Apply.Ajoute un court commentaire (ex : Validation INC12345) et confirme.[SCREEN : Bouton "Confirm & Apply" en bas de la page du run TFE avec le champ commentaire]Vérifier le succès du déploiementAttends quelques secondes que l'étape Apply passe au vert (Apply finished). Ta modification est désormais active sur Azure.[SCREEN : Statut final "Applied" en vert sur TFE]
+[SCREEN : Exemple d'un bloc exclusion ajouté dans VS Code dans un fichier waf_*.tf]
+
+Méthode B : Désactiver la règle via rule_group_override (Dernier recours)
+À utiliser uniquement si l'exclusion ciblée est impossible (ex : le blocage porte sur le corps brut de la requête sans nom de champ identifiable).
+
+Ajoute un bloc rule_group_override à l'intérieur du managed_rule_set concerné :
+
+Terraform
+    managed_rule_set {
+      type    = "Microsoft_DefaultRuleSet"
+      version = "2.1"
+
+      rule_group_override {
+        rule_group_name = "REQUEST-930-APPLICATION-ATTACK-LFI" # Valeur de ruleGroup_s
+        rule {
+          id      = "930130" # Valeur de ruleId_s
+          enabled = false
+          action  = "Log"    # Passe la règle en simple log au lieu de bloquer
+        }
+      }
+    }
+Attention au bloc lifecycle { ignore_changes }
+Si le fichier .tf contient managed_rules[0].managed_rule_set dans son bloc ignore_changes, Terraform ignorera tes modifications sur les rule_group_override. Privilégie toujours la Méthode A (Exclusion) qui se trouve au niveau supérieur, ou vérifie bien que ton changement apparaît dans le terraform plan avant de valider.
+
+3.4 Étape 4 : Déployer et valider avec l'utilisateur
+Déployer via TFE : Suis la procédure du Module 2 (git commit ➔ git push ➔ vérifier le 0 to destroy sur le Plan TFE ➔ Confirm & Apply).
+
+Demander un contre-test : Réponds au ticket en demandant à l'utilisateur de rafraîchir sa page et de rejouer exactement l'action qui bloquait.
+
+Vérifier dans Log Analytics : Relance la requête KQL de l'étape 3.2 sur les 15 dernières minutes (ago(15m)). Si aucune nouvelle ligne Blocked n'apparaît pour son IP et que l'utilisateur confirme que ça passe, tu peux clôturer le ticket.
+
+[SCREEN : Requête KQL après correction montrant 0 résultat en statut Blocked]
