@@ -1,8 +1,17 @@
-Failed to load
-The interactive authoring capability is not enabled on the integration runtime 'integrationRuntimeManagedVnet'. Please enable interactive authoring first and retry the operation.
-Interactive authoring disabled
-Edit interactive authoring
-Retry
-OK
-Cancel
-j'ai ca quand je fais browse et que je rentre dans le dossier, normal ? pas grave ?
+c'est bon j'ai reactivé ca marche je vois bien les fichiers le problemes c'est que c'est plusieurs fichiers :
+
+manifest.json
+part_0_0001.csv.gz
+part_1_0001.csv.gz
+part_2_0001.csv.gz
+part_3_0001.csv.gz
+part_4_0001.csv.gz
+part_5_0001.csv.gz
+part_6_0001.csv.gz
+part_7_0001.csv.gz
+part_8_0001.csv.gz
+part_9_0001.csv.gz
+
+comment je fais ?
+
+sachant que le 0 est different en format des "n" autres, je fais comment pour tout lire tout integrer
