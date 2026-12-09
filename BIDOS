@@ -1,15 +1,21 @@
-3.3 Étape 3 : Choisir et appliquer la remédiation dans Terraform
-Une fois la règle bloquante identifiée dans Log Analytics (Étape 3.2), ouvre le fichier .tf de l'application concernée dans VS Code (ex : waf_sgef_sgmarkets_com.tf).
+managed_rules {
+    managed_rule_set {
+      type    = "Microsoft_DefaultRuleSet"
+      version = "2.1"
 
-Avant de coder, choisis la bonne méthode selon ce que tu as trouvé dans details_matches_s et requestUri_s. Règle d'or sécurité : privilégie toujours le Cas A. N'utilise le Cas B que si le Cas A est techniquement impossible.
-
-Cas A : L'Exclusion ciblée (exclusion) — À privilégier
-Quand l'utiliser ? Lorsque le blocage est déclenché par un champ précis et identifiable dans les logs (details_matches_s), comme un nom de cookie, un header HTTP ou un paramètre d'URL (ex : un champ de formulaire qui contient des caractères spéciaux ressemblant à une attaque SQLi ou LFI).
-
-Pourquoi c'est mieux ? L'exclusion est chirurgicale : elle dit au WAF d'ignorer une seule règle sur un seul champ. Toutes les autres protections (SQLi, XSS, BotManager, etc.) restent 100 % actives sur le reste de la requête et sur toute l'URL.
-
-Procédure dans le fichier .tf :
-Ajoute un bloc exclusion à l'intérieur du bloc managed_rules (au-dessus des managed_rule_set).
+      # ==========================================
+      # OVERRIDE DE RÈGLE (Cas A - Désactive 1 ID)
+      # ==========================================
+      rule_group_override {
+        rule_group_name = "REQUEST-930-APPLICATION-ATTACK-LFI" # Valeur de ruleGroup_s
+        rule {
+          id      = "930130" # Valeur de ruleId_s
+          enabled = false    # Désactive le blocage pour cet ID uniquement
+          action  = "Log"    # Continue de logger sans bloquer (optionnel selon version)
+        }
+      }
+    }
+  }
 
 Terraform
   managed_rules {
