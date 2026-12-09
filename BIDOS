@@ -1,81 +1,125 @@
-managed_rules {
-    managed_rule_set {
-      type    = "Microsoft_DefaultRuleSet"
-      version = "2.1"
+Module 4 : Traiter une demande d'évolution (Filtrage IP, Custom Rules & Payload)
+Mise en situation : Une équipe projet ou la sécurité t'envoie un ticket d'évolution. Les 3 demandes les plus fréquentes sont :
 
-      # ==========================================
-      # OVERRIDE DE RÈGLE (Cas A - Désactive 1 ID)
-      # ==========================================
-      rule_group_override {
-        rule_group_name = "REQUEST-930-APPLICATION-ATTACK-LFI" # Valeur de ruleGroup_s
-        rule {
-          id      = "930130" # Valeur de ruleId_s
-          enabled = false    # Désactive le blocage pour cet ID uniquement
-          action  = "Log"    # Continue de logger sans bloquer (optionnel selon version)
-        }
-      }
-    }
-  }
+Whitelister une IP (ex : autoriser une équipe de pentest ou un serveur partenaire à passer sans blocage).
 
-Terraform
-  managed_rules {
-    # ==========================================
-    # EXCLUSION CIBLÉE (Cas A - Recommandé)
-    # ==========================================
-    exclusion {
-      # Type d'élément identifié dans les logs (details_matches_s) :
-      # Valeurs possibles : RequestHeaderNames, RequestCookieNames, RequestArgNames, RequestArgValues
-      match_variable          = "RequestArgNames"
-      selector_match_operator = "Equals"          # Equals, Contains, StartsWith ou EndsWith
-      selector                = "nom_du_champ_fautif"
+Bloquer une IP ou un pays (Blacklisting / Geo-blocking suite à une attaque ou une exigence métier).
 
-      excluded_rule_set {
-        type    = "Microsoft_DefaultRuleSet"      # Valeur de ruleSetType_s
-        version = "2.1"                           # Toujours rester sur 2.1 dans Terraform
-        rule_group {
-          rule_group_name = "REQUEST-930-APPLICATION-ATTACK-LFI" # Valeur de ruleGroup_s
-          excluded_rules  = ["930130"]                           # Valeur de ruleId_s
-        }
-      }
-    }
+Augmenter la taille maximale d'upload (ex : une application métier doit recevoir des fichiers PDF ou des payloads JSON plus lourds).
 
-    managed_rule_set {
-      type    = "Microsoft_DefaultRuleSet"
-      version = "2.1"
-    }
-  }
-[SCREEN : Capture VS Code montrant un bloc exclusion ajouté dans managed_rules avec les champs selector, rule_group_name et excluded_rules surlignés]
+Voici comment traiter chaque cas proprement dans Terraform.
 
-Cas B : La Custom Rule Allow sur l'URI (custom_rules) — En second recours
-Quand l'utiliser ? Lorsque l'exclusion ciblée ne suffit pas ou est impossible :
+4.1 Filtrage IP : Whitelisting et Blacklisting (custom_rules)
+Dans Azure WAF, le filtrage IP se gère via des blocs custom_rules en utilisant la variable RemoteAddr et l'opérateur IPMatch.
 
-Le faux positif se trouve dans le corps brut de la requête (Request Body / JSON complexe) sans nom de champ exploitable.
-
-L'endpoint est une API technique ou d'authentification (ex : /graphql, /auth/realms/...) qui déclenche en cascade de nombreuses règles OWASP/DRS légitimes.
-
-Pourquoi faut-il être prudent ? Dans Azure WAF, les Custom Rules sont évaluées avant les Managed Rules. Dès qu'une Custom Rule Allow matche une requête, le WAF arrête complètement l'inspection : aucune règle OWASP/DRS ni BotManager ne sera vérifiée sur ce chemin. Il faut donc cibler le chemin d'URL le plus précis possible (ex : /api/v1/upload-document, et jamais un simple /api/).
-
-Procédure dans le fichier .tf :
-Ajoute un bloc custom_rules au niveau principal de la ressource (à côté des autres custom_rules existantes). Vérifie impérativement que le numéro de priority n'est pas déjà utilisé dans ce fichier.
+Cas 1 : Autoriser une ou plusieurs IP (Whitelisting — ex : Pentest, API partenaire)
+Ouvre le fichier .tf de l'application concernée (ex : waf_sgef_sgmarkets_com.tf) et ajoute ce bloc au niveau principal de la ressource :
 
 Terraform
   # ==========================================
-  # CUSTOM RULE ALLOW (Cas B - Contourne tout le WAF sur cette URI)
+  # WHITELIST IP (Ex: Pentest / Partenaire)
   # ==========================================
   custom_rules {
-    name      = "AllowFauxPositifNomApp" # Nom unique, alphanumérique sans espaces
-    priority  = 15                       # ⚠️ Priorité unique (vérifier les règles existantes)
+    name      = "AllowPentestIPs" # Nom unique, alphanumérique sans espaces ni tirets
+    priority  = 5                 # ⚠️ Priorité basse = évaluée en premier (voir 4.2)
     rule_type = "MatchRule"
     action    = "Allow"
 
     match_conditions {
       match_variables {
-        variable_name = "RequestUri"
+        variable_name = "RemoteAddr"
       }
-      operator     = "Contains"          # Préférer "Equal" ou "BeginsWith" si le chemin est fixe
+      operator     = "IPMatch"
       match_values = [
-        "/chemin/exact/du/faux-positif"  # Valeur relevée dans requestUri_s
+        "198.51.100.10/32",       # Toujours utiliser le format CIDR (/32 pour une IP unique)
+        "203.0.113.0/24"          # Ou une plage d'IP
       ]
     }
   }
-[SCREEN : Capture VS Code montrant un bloc custom_rules en action "Allow" sur RequestUri avec la priorité unique surlignée]
+Note pour les pentests : Pense à noter une date de fin dans un commentaire # À retirer après le JJ/MM/AAAA afin de ne pas laisser une whitelist temporaire ouverte indéfiniment en production.
+
+Cas 2 : Bloquer une IP malveillante (Blacklisting)
+La structure est identique, il suffit de passer action = "Block" :
+
+Terraform
+  # ==========================================
+  # BLACKLIST IP
+  # ==========================================
+  custom_rules {
+    name      = "BlockMaliciousIPs"
+    priority  = 2                 # Priorité très basse pour bloquer avant tout le reste
+    rule_type = "MatchRule"
+    action    = "Block"
+
+    match_conditions {
+      match_variables {
+        variable_name = "RemoteAddr"
+      }
+      operator     = "IPMatch"
+      match_values = [
+        "192.0.2.45/32"
+      ]
+    }
+  }
+Cas 3 : Bloquer un ou plusieurs pays (Geo-blocking)
+Utilise l'opérateur GeoMatch avec les codes pays ISO 3166-1 alpha-2 (ex : "RU", "CN", "KP") :
+
+Terraform
+  custom_rules {
+    name      = "BlockCountries"
+    priority  = 3
+    rule_type = "MatchRule"
+    action    = "Block"
+
+    match_conditions {
+      match_variables {
+        variable_name = "RemoteAddr"
+      }
+      operator     = "GeoMatch"
+      match_values = [
+        "RU",
+        "CN"
+      ]
+    }
+  }
+[SCREEN : Capture VS Code montrant un bloc custom_rules de filtrage IP (IPMatch) avec le format CIDR /32 et la priorité surlignés]
+
+4.2 Le piège des priorités (DuplicateCustomRule)
+Les Custom Rules sont évaluées par Azure dans l'ordre croissant de leur priority (de 1 à 100). Dès qu'une règle matche, l'évaluation s'arrête.
+
+Règle d'or : Deux custom_rules dans un même fichier .tf ne peuvent jamais avoir le même numéro de priority, ni le même name. Sinon, l'apply échouera avec une erreur 400 Bad Request (DuplicateCustomRule).
+
+Convention recommandée :
+
+1 à 9 : Règles de sécurité prioritaires (Blacklist IP, Geo-blocking, Whitelist temporaire).
+
+10 à 49 : Règles d'exceptions applicatives (Allow URI comme /graphql, /api/v, /auth/).
+
+50 à 100 : Règles génériques ou de test.
+
+Avant d'ajouter une règle, fais toujours un Ctrl + F sur le mot priority dans le fichier .tf pour vérifier les numéros déjà pris.
+
+[SCREEN : Recherche Ctrl+F sur "priority" dans VS Code montrant toutes les priorités existantes dans le fichier]
+
+4.3 Augmenter les limites de payload et d'upload (policy_settings)
+Si une équipe métier signale que l'envoi de fichiers lourds ou de gros formulaires JSON échoue avec une erreur 413 Request Entity Too Large ou un blocage WAF lié à la taille du corps de requête, la modification se fait en haut du fichier .tf, dans le bloc policy_settings.
+
+Terraform
+  policy_settings {
+    enabled                          = true
+    mode                             = "Prevention"
+    request_body_check               = true
+    max_request_body_size_in_kb      = 128  # Taille max inspectée/autorisée du body (max 2000 KB selon SKU)
+    file_upload_limit_in_mb          = 100  # Taille max d'upload de fichier (max 4000 MB sur WAF_v2)
+    request_body_inspect_limit_in_kb = 128  # Limite d'inspection du corps de la requête
+  }
+Attention : Ne jamais rajouter les arguments request_body_enforcement ou file_upload_enforcement dans ce bloc (ils ne sont pas supportés par la version actuelle du provider TFE et feraient planter le plan).
+
+[SCREEN : Capture VS Code du bloc policy_settings avec les lignes max_request_body_size_in_kb et file_upload_limit_in_mb surlignées]
+
+4.4 Déploiement et vérification
+Pousser et appliquer : Suis la procédure du Module 2 (git commit ➔ git push ➔ vérifier 0 to destroy et 1 to change sur le Plan TFE ➔ Confirm & Apply).
+
+Vérifier sur le Portail Azure : Ouvre la WAF Policy concernée sur le portail Azure, clique sur Custom rules (ou Policy settings) dans le menu de gauche, et vérifie que ta nouvelle règle apparaît bien avec le bon numéro de priorité.[SCREEN : Portail Azure - Menu Custom rules d'une WAF Policy montrant la nouvelle règle IP active avec sa priorité]
+
+Si le Module 4 est bon pour toi, on peut enchaîner avec le Module 5 (Dépannage Terraform Enterprise : Plan Queued, State Lock et erreurs 400).
