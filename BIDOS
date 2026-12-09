@@ -1,125 +1,35 @@
-Module 4 : Traiter une demande d'évolution (Filtrage IP, Custom Rules & Payload)
-Mise en situation : Une équipe projet ou la sécurité t'envoie un ticket d'évolution. Les 3 demandes les plus fréquentes sont :
+Module 5 : Dépannage Terraform Enterprise (Quand ça casse)
+Mise en situation : Tu viens de pousser une modification sur Bitbucket, mais le run sur Terraform Enterprise (TFE) reste bloqué, refuse de démarrer ou échoue en rouge. Pas de panique : dans 95 % des cas sur le projet Hibiscus, il s'agit de l'un des 3 incidents classiques ci-dessous.
 
-Whitelister une IP (ex : autoriser une équipe de pentest ou un serveur partenaire à passer sans blocage).
+5.1 Run bloqué indéfiniment en « Plan Queued »
+Symptôme : Ton nouveau run apparaît bien dans l'onglet Runs de TFE, mais il reste figé en statut Plan Queued (en file d'attente) pendant plusieurs minutes.
 
-Bloquer une IP ou un pays (Blacklisting / Geo-blocking suite à une attaque ou une exigence métier).
+Cause : TFE n'exécute qu'un seul run à la fois par Workspace. Un run précédent est probablement bloqué en attente de validation manuelle (Needs Confirmation / Planned) ou un ancien verrou (State Lock) empêche la file d'avancer.
 
-Augmenter la taille maximale d'upload (ex : une application métier doit recevoir des fichiers PDF ou des payloads JSON plus lourds).
+Procédure de déblocage :
 
-Voici comment traiter chaque cas proprement dans Terraform.
+Inspecter la file des Runs : Dans le Workspace concerné (SGEF ou GEFA), ouvre l'onglet Runs et regarde les runs situés sous le tien.
 
-4.1 Filtrage IP : Whitelisting et Blacklisting (custom_rules)
-Dans Azure WAF, le filtrage IP se gère via des blocs custom_rules en utilisant la variable RemoteAddr et l'opérateur IPMatch.
+Annuler les runs en attente : Si un ancien run est en statut Needs Confirmation (en attente d'un Confirm & Apply oublié), clique dessus puis clique sur Discard Run (ou Cancel Run).[SCREEN : Onglet Runs TFE montrant un ancien run en attente de confirmation qui bloque le nouveau run en "Plan Queued"]
 
-Cas 1 : Autoriser une ou plusieurs IP (Whitelisting — ex : Pentest, API partenaire)
-Ouvre le fichier .tf de l'application concernée (ex : waf_sgef_sgmarkets_com.tf) et ajoute ce bloc au niveau principal de la ressource :
+Vérifier le State Lock : Si aucun autre run n'est actif ni en attente, vérifie en haut à droite de la page du Workspace si un badge rouge Locked apparaît. Si oui, passe directement à la section 5.2.
 
-Terraform
-  # ==========================================
-  # WHITELIST IP (Ex: Pentest / Partenaire)
-  # ==========================================
-  custom_rules {
-    name      = "AllowPentestIPs" # Nom unique, alphanumérique sans espaces ni tirets
-    priority  = 5                 # ⚠️ Priorité basse = évaluée en premier (voir 4.2)
-    rule_type = "MatchRule"
-    action    = "Allow"
+Relancer si nécessaire : Une fois le blocage levé, ton run en Plan Queued démarre automatiquement en quelques secondes.Vérification : Le statut passe de Plan Queued à Planning puis Planned.
 
-    match_conditions {
-      match_variables {
-        variable_name = "RemoteAddr"
-      }
-      operator     = "IPMatch"
-      match_values = [
-        "198.51.100.10/32",       # Toujours utiliser le format CIDR (/32 pour une IP unique)
-        "203.0.113.0/24"          # Ou une plage d'IP
-      ]
-    }
-  }
-Note pour les pentests : Pense à noter une date de fin dans un commentaire # À retirer après le JJ/MM/AAAA afin de ne pas laisser une whitelist temporaire ouverte indéfiniment en production.
+5.2 Le State verrouillé (« Locked State ») et le Force Unlock
+Symptôme : Le Workspace affiche un cadenas rouge Locked, et tout nouveau run échoue ou reste bloqué avec une erreur de type Error acquiring the state lock.
 
-Cas 2 : Bloquer une IP malveillante (Blacklisting)
-La structure est identique, il suffit de passer action = "Block" :
+Cause : Un run précédent a crashé brutalement ou a été interrompu avant de libérer le verrou de sécurité du fichier d'état (State).
 
-Terraform
-  # ==========================================
-  # BLACKLIST IP
-  # ==========================================
-  custom_rules {
-    name      = "BlockMaliciousIPs"
-    priority  = 2                 # Priorité très basse pour bloquer avant tout le reste
-    rule_type = "MatchRule"
-    action    = "Block"
+Vérification obligatoire avant un Force Unlock
+Ne fais jamais de Force Unlock pendant qu'un autre run est réellement en cours d'exécution (statut Planning ou Applying), sous peine de corrompre le State Terraform. Vérifie toujours l'onglet Runs avant d'agir.
 
-    match_conditions {
-      match_variables {
-        variable_name = "RemoteAddr"
-      }
-      operator     = "IPMatch"
-      match_values = [
-        "192.0.2.45/32"
-      ]
-    }
-  }
-Cas 3 : Bloquer un ou plusieurs pays (Geo-blocking)
-Utilise l'opérateur GeoMatch avec les codes pays ISO 3166-1 alpha-2 (ex : "RU", "CN", "KP") :
+Procédure de déverrouillage :
 
-Terraform
-  custom_rules {
-    name      = "BlockCountries"
-    priority  = 3
-    rule_type = "MatchRule"
-    action    = "Block"
+Confirmer qu'aucun run ne tourne : Va dans l'onglet Runs et assure-toi qu'aucun run n'est en cours (Planning ou Applying).
 
-    match_conditions {
-      match_variables {
-        variable_name = "RemoteAddr"
-      }
-      operator     = "GeoMatch"
-      match_values = [
-        "RU",
-        "CN"
-      ]
-    }
-  }
-[SCREEN : Capture VS Code montrant un bloc custom_rules de filtrage IP (IPMatch) avec le format CIDR /32 et la priorité surlignés]
+Ouvrir les paramètres de verrouillage : Dans le menu du Workspace, va dans Settings > Locking (ou directement dans l'onglet States selon l'affichage TFE).
 
-4.2 Le piège des priorités (DuplicateCustomRule)
-Les Custom Rules sont évaluées par Azure dans l'ordre croissant de leur priority (de 1 à 100). Dès qu'une règle matche, l'évaluation s'arrête.
+Forcer le déverrouillage : Clique sur Force Unlock. TFE affiche un gros message d'avertissement (Warning) pour te prévenir des risques : puisque tu as vérifié à l'étape 1 qu'aucun run ne tourne, valide le déverrouillage.[SCREEN : Écran TFE montrant le bouton "Force Unlock" et la fenêtre de confirmation Warning]
 
-Règle d'or : Deux custom_rules dans un même fichier .tf ne peuvent jamais avoir le même numéro de priority, ni le même name. Sinon, l'apply échouera avec une erreur 400 Bad Request (DuplicateCustomRule).
-
-Convention recommandée :
-
-1 à 9 : Règles de sécurité prioritaires (Blacklist IP, Geo-blocking, Whitelist temporaire).
-
-10 à 49 : Règles d'exceptions applicatives (Allow URI comme /graphql, /api/v, /auth/).
-
-50 à 100 : Règles génériques ou de test.
-
-Avant d'ajouter une règle, fais toujours un Ctrl + F sur le mot priority dans le fichier .tf pour vérifier les numéros déjà pris.
-
-[SCREEN : Recherche Ctrl+F sur "priority" dans VS Code montrant toutes les priorités existantes dans le fichier]
-
-4.3 Augmenter les limites de payload et d'upload (policy_settings)
-Si une équipe métier signale que l'envoi de fichiers lourds ou de gros formulaires JSON échoue avec une erreur 413 Request Entity Too Large ou un blocage WAF lié à la taille du corps de requête, la modification se fait en haut du fichier .tf, dans le bloc policy_settings.
-
-Terraform
-  policy_settings {
-    enabled                          = true
-    mode                             = "Prevention"
-    request_body_check               = true
-    max_request_body_size_in_kb      = 128  # Taille max inspectée/autorisée du body (max 2000 KB selon SKU)
-    file_upload_limit_in_mb          = 100  # Taille max d'upload de fichier (max 4000 MB sur WAF_v2)
-    request_body_inspect_limit_in_kb = 128  # Limite d'inspection du corps de la requête
-  }
-Attention : Ne jamais rajouter les arguments request_body_enforcement ou file_upload_enforcement dans ce bloc (ils ne sont pas supportés par la version actuelle du provider TFE et feraient planter le plan).
-
-[SCREEN : Capture VS Code du bloc policy_settings avec les lignes max_request_body_size_in_kb et file_upload_limit_in_mb surlignées]
-
-4.4 Déploiement et vérification
-Pousser et appliquer : Suis la procédure du Module 2 (git commit ➔ git push ➔ vérifier 0 to destroy et 1 to change sur le Plan TFE ➔ Confirm & Apply).
-
-Vérifier sur le Portail Azure : Ouvre la WAF Policy concernée sur le portail Azure, clique sur Custom rules (ou Policy settings) dans le menu de gauche, et vérifie que ta nouvelle règle apparaît bien avec le bon numéro de priorité.[SCREEN : Portail Azure - Menu Custom rules d'une WAF Policy montrant la nouvelle règle IP active avec sa priorité]
-
-Si le Module 4 est bon pour toi, on peut enchaîner avec le Module 5 (Dépannage Terraform Enterprise : Plan Queued, State Lock et erreurs 400).
+Vérifier la libération : Attends quelques secondes et rafraîchis la page.Vérification : Le badge rouge Locked a disparu en haut du Workspace. Tu peux relancer ton run via Actions > Start new run.
