@@ -1,1 +1,75 @@
-https://learn.microsoft.com/en-us/azure/data-factory/concepts-roles-permissions
+1 - voici ce que j'ai dans integratgion runtimes :
+{
+    "name": "AutoResolveIntegrationRuntime",
+    "properties": {
+        "type": "Managed",
+        "typeProperties": {
+            "computeProperties": {
+                "location": "AutoResolve",
+                "dataFlowProperties": {
+                    "computeType": "General",
+                    "coreCount": 8,
+                    "timeToLive": 0
+                }
+            }
+        }
+    }
+}
+
+{
+    "name": "integrationRuntime1",
+    "properties": {
+        "type": "SelfHosted"
+    }
+}
+
+{
+    "name": "integrationRuntimeManagedVnet",
+    "properties": {
+        "type": "Managed",
+        "description": "integration runtime with ManagedVnet enabled",
+        "typeProperties": {
+            "computeProperties": {
+                "location": "North Europe",
+                "dataFlowProperties": {
+                    "computeType": "General",
+                    "coreCount": 8,
+                    "timeToLive": 10,
+                    "cleanup": false,
+                    "customProperties": []
+                },
+                "pipelineExternalComputeScaleProperties": {
+                    "timeToLive": 60,
+                    "numberOfPipelineNodes": 1,
+                    "numberOfExternalNodes": 1
+                }
+            }
+        },
+        "managedVirtualNetwork": {
+            "type": "ManagedVirtualNetworkReference",
+            "referenceName": "default"
+        }
+    }
+}
+
+2 - dans private endpoints j'ai ca :
+{
+    "name": "AzureSqlDatabase65",
+    "properties": {
+        "privateLinkResourceId": "/subscriptions/2accc38d-021d-40bf-bcfb-6fa2c439ec1b/resourceGroups/AEEnPrdRg-Db1/providers/Microsoft.Sql/servers/aeenprddbs",
+        "groupId": "sqlServer",
+        "fqdns": [
+            "aeenprddbs.database.windows.net"
+        ]
+    }
+}
+approved et succeeded 
+
+3- test connection j'ai ca : "Currently unavailable. Enable interactive authoring in your integration runtime 'integrationRuntimeManagedVnet' for this capability."
+
+pour export j'ai cet erreur lors du test connection : "ADLS Gen2 operation failed for: Operation returned an invalid status code 'Conflict'. Account: 'aenprdstfinops'. ErrorCode: 'EndpointUnsupportedAccountFeatures'. Message: 'This endpoint does not support BlobStorageEvents or SoftDelete. Please disable these account features if you would like to use this endpoint.'. RequestId: '895227d4-901f-001f-03e2-8777aa000000'. TimeStamp: 'Wed, 09 Dec 2026 13:34:24 GMT'..
+Operation returned an invalid status code 'Conflict'
+"
+
+4- author 0
+no git configured
