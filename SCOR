@@ -1,18 +1,8 @@
-c'est bon j'ai reactivé ca marche je vois bien les fichiers le problemes c'est que c'est plusieurs fichiers :
+donc là j'ai un success apparemment mais il me faux exactement le protocole pour verifier que ca a fait ce que l'on veut :
 
-manifest.json
-part_0_0001.csv.gz
-part_1_0001.csv.gz
-part_2_0001.csv.gz
-part_3_0001.csv.gz
-part_4_0001.csv.gz
-part_5_0001.csv.gz
-part_6_0001.csv.gz
-part_7_0001.csv.gz
-part_8_0001.csv.gz
-part_9_0001.csv.gz
+voici le csv du run :
 
-comment je fais ?
+Activity name	Activity status	Error	Activity type	Run start	Duration	Integration runtime	User properties	Activity run ID	Log
+Copy_Billing_CSV_To_Staging	Succeeded		Copy	12/9/2026, 5:42:10 PM	1h 3m 30s	integrationRuntimeManagedVnet (North Europe)	{}	cd0e5c0a-dabd-4359-b312-4fefa223e32f	
 
-sachant que le 0 est different en format des "n" autres, je fais comment pour tout lire tout integrer
-et en plus j'ai voulu aller voir le storage account pour voir a quoi ressembler les csv j'ai meme pas les droits haha
+d'ailleurs là je me reco, je dois reactiver l'integration runtime là pour 2h ?
