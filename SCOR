@@ -1,10 +1,4 @@
-les 2 datasets sont créés voici les 2 chemins exact de folder vers l'endroit où se trouve les fichiers compréssés :
-
-Actual :
-
-Root folder > exports > actual > finops-actual-cost > 20261101-20261130 > a378ccb3-32f0-439f-9ad1-6e5e72ebddc9 > [les fichiers ici] hors manifest.json nous interesse pas
-
-
-amort :
-
-Root folder > exports > amortized > finops-actual-cost > 20261101-20261130 > 39b55866-db00-4fe2-a073-27a708fc6518 > [les fichiers ici] hors manifest.json nous interesse pas
+DROP TABLE IF EXISTS dbo.stg_finops_billing_raw;
+DROP TABLE IF EXISTS dbo.nov_2026_azure_actual_0;
+DROP TABLE IF EXISTS dbo.nov_2026_azure_actual_n;
+DROP TABLE IF EXISTS dbo.nov_2026_azure_amort_n;
