@@ -1,4 +1,1 @@
-DROP TABLE IF EXISTS dbo.stg_finops_billing_raw;
-DROP TABLE IF EXISTS dbo.nov_2026_azure_actual_0;
-DROP TABLE IF EXISTS dbo.nov_2026_azure_actual_n;
-DROP TABLE IF EXISTS dbo.nov_2026_azure_amort_n;
+SELECT TOP 0 * INTO dbo.nov_2026_azure_actual_n FROM dbo.nov_2026_azure_actual_0;
