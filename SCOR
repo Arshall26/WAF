@@ -1,1 +1,7 @@
-@and(and(startswith(item().name, 'part_'), endswith(item().name, '.csv.gz')), not(startswith(item().name, 'part_0_')))
+Failed to publish change(s) because of the following validation error(s). Fix error(s) to continue publishing.
+Copy_Actual_0
+No value provided for parameter p_filename
+Get_Actual_Files
+No value provided for parameter p_filename
+Copy_Amort_All
+No value provided for parameter p_filename
