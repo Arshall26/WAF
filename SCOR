@@ -1,4 +1,4 @@
-j'ai lancé le run, j'ai des erreurs :
+j'ai success partout j'avais un exports en plus par contre une erreur pour la partie amort :
 
 Error details
 Copy_Amort_All
@@ -7,38 +7,6 @@ UserErrorSourceBlobNotExist
 Failure type
 User configuration issue
 Details
- ErrorCode=UserErrorSourceBlobNotExist,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=The required Blob is missing. Folder path: exports/exports/amortized/finops-actual-cost/20261101-20261130/39b55866-db00-4fe2-a073-27a708fc6518/.,Source=Microsoft.DataTransfer.ClientLibrary,' 
+ ErrorCode=UserErrorSourceBlobNotExist,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=The required Blob is missing. Folder path: exports/amortized/finops-actual-cost/20261101-20261130/39b55866-db00-4fe2-a073-27a708fc6518/.,Source=Microsoft.DataTransfer.ClientLibrary,' 
 Activity ID
- c70b93d7-f037-46a7-b154-5b90d2eadfa9 
-
-Error details
-Get_Actual_Files
-Error code
-2011
-Failure type
-User configuration issue
-Details
- The required Blob is missing. Folder path: exports/exports/actual/finops-actual-cost/20261101-20261130/a378ccb3-32f0-439f-9ad1-6e5e72ebddc9/. 
-Activity ID
- ec8dec2c-6f47-4d0c-956e-0ad024a7a54a 
-
-Error details
-Copy_Actual_0
-Error code
-UserErrorSourceBlobNotExist
-Failure type
-User configuration issue
-Details
- ErrorCode=UserErrorSourceBlobNotExist,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=The required Blob is missing. Folder path: exports/exports/actual/finops-actual-cost/20261101-20261130/a378ccb3-32f0-439f-9ad1-6e5e72ebddc9/.,Source=Microsoft.DataTransfer.ClientLibrary,' 
-Activity ID
- e837b454-6202-44e3-ab38-d51f85333cdb 
-
-
-Clean_Old_Tables
-
-Succeeded
-Script
-12/14/2026, 5:16:17 PM
-1m 4s
-integrationRuntimeManagedVnet (North Europe)
-b985f692-7410-4f11-b507-137b2ba07d5d
+ 56777321-107e-4ff2-a76d-c5929b510d2c 
