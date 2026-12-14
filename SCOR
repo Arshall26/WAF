@@ -1,8 +1,6 @@
-donc là j'ai un success apparemment mais il me faux exactement le protocole pour verifier que ca a fait ce que l'on veut :
+nov_2026_azure_actual_0 : juste dans le actual selectionner le fichier 0
+nov_2026_azure_actual_n : le meme dossier actual tout sauf le 0 en gros de 1 à n
+nov_2026_azure_amort_n : dans le dossier amort et tout (comme ce que l'on a fait dans notre dernier test pour actual)
 
-voici le csv du run :
-
-Activity name	Activity status	Error	Activity type	Run start	Duration	Integration runtime	User properties	Activity run ID	Log
-Copy_Billing_CSV_To_Staging	Succeeded		Copy	12/9/2026, 5:42:10 PM	1h 3m 30s	integrationRuntimeManagedVnet (North Europe)	{}	cd0e5c0a-dabd-4359-b312-4fefa223e32f	
-
-d'ailleurs là je me reco, je dois reactiver l'integration runtime là pour 2h ?
+novembre car c'est le dernier rapport que l'on a.
+donc là tu va tout me redonner proprement ce que je dois créer, ce que je peux supprimer également pour run ca et voir si le plumbing est bon
