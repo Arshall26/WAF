@@ -1,6 +1,10 @@
-nov_2026_azure_actual_0 : juste dans le actual selectionner le fichier 0
-nov_2026_azure_actual_n : le meme dossier actual tout sauf le 0 en gros de 1 à n
-nov_2026_azure_amort_n : dans le dossier amort et tout (comme ce que l'on a fait dans notre dernier test pour actual)
+les 2 datasets sont créés voici les 2 chemins exact de folder vers l'endroit où se trouve les fichiers compréssés :
 
-novembre car c'est le dernier rapport que l'on a.
-donc là tu va tout me redonner proprement ce que je dois créer, ce que je peux supprimer également pour run ca et voir si le plumbing est bon
+Actual :
+
+Root folder > exports > actual > finops-actual-cost > 20261101-20261130 > a378ccb3-32f0-439f-9ad1-6e5e72ebddc9 > [les fichiers ici] hors manifest.json nous interesse pas
+
+
+amort :
+
+Root folder > exports > amortized > finops-actual-cost > 20261101-20261130 > 39b55866-db00-4fe2-a073-27a708fc6518 > [les fichiers ici] hors manifest.json nous interesse pas
