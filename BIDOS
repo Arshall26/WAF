@@ -1,18 +1,23 @@
-Hi Hamza, 
+AzureDiagnostics
+| where Category == "ApplicationGatewayAccessLog"
+| where host_s =~ "api.gefa.de" or originalHost_s =~ "api.gefa.de"
+| where httpMethod_s =~ "GET"
+| extend DecodedUri = url_decode(requestUri_s), DecodedQuery = url_decode(requestQuery_s)
+| where DecodedUri contains "/web-calc/v2/credit-requests"
+| where DecodedQuery contains "scope=PARTNER" or DecodedUri contains "scope=PARTNER"
+| project TimeGenerated, clientIP_s, httpMethod_s, host_s, requestUri_s, requestQuery_s, httpStatus_d, userAgent_s, transactionId_g
+| order by TimeGenerated desc
 
-During a penetration test, a vulnerability was identified in one of our web applications. 
-We need to analyze the WAF logs to establish whether this vulnerability has been exploited in the past.
+AzureDiagnostics
+| where Category == "ApplicationGatewayFirewallLog"
+| where hostname_s =~ "api.gefa.de"
+| extend DecodedUri = url_decode(requestUri_s)
+| where DecodedUri contains "/web-calc/v2/credit-requests"
+| where DecodedUri contains "scope=PARTNER" or url_decode(details_data_s) contains "scope=PARTNER"
+| project TimeGenerated, clientIp_s, hostname_s, requestUri_s, action_s, ruleId_s, Message, details_matches_s, transactionId_g
+| order by TimeGenerated desc
 
-Could you search the available Azure WAF logs for requests to api.gefa.de matching:
-•	Method: GET
-•	Path: /web-calc/v2/credit-requests
-•	Query: scope=PARTNER
+AzureDiagnostics
+| where Category in ("ApplicationGatewayAccessLog", "ApplicationGatewayFirewallLog")
+| summarize LogLePlusAncien = min(TimeGenerated), LogLePlusRecent = max(TimeGenerated) by Category
 
-Please check the full URI and the path/query fields logged separately, including requests where the query parameters may be encoded or ordered differently. 
-
-Additionally, could you please let us know how long the WAF logs are currently stored for?
-
-Mit freundlichen Grüßen / Best regards / Meilleures salutations
- 
-Alexandru Rusu
-Chief Information Security Officer
