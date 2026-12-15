@@ -1,8 +1,25 @@
-AzureDiagnostics
-| where TimeGenerated > ago(7d) // Ajuste la plage si besoin (ex: 24h, 30d)
-| where Category == "ApplicationGatewayFirewallLog"
-| where hostname_s =~ "gefa-connect.gefa-a.de"
-| where requestUri_s contains "/callback"
-| where action_s in ("Blocked", "Matched")
-| project TimeGenerated, clientIp_s, requestUri_s, action_s, ruleSetType_s, ruleGroup_s, ruleId_s, Message, details_matches_s, details_data_s, transactionId_g
-| order by TimeGenerated desc
+J'ai recu une demande là /
+
+Azure: appgw-sas-inbound-gefa-appgw01-germanywestcentral // appgw-policy-bit-gefa
+Please create a new WAF Policy named appgw-policy-redmine-uploads (using Microsoft_DefaultRuleSet 2.1) with the following Policy Settings disabled:
+
+Enforce request body inspection
+Enforce custom maximum request body limit
+
+In the routing rules for redmine.gefa.de / redmine.gefa-a.de, please add a path-based rule for /uploads.js* pointing to the same backend pool and backend settings, and associate it with appgw-policy-redmine-uploads.
+
+Reason for that is that we are still facing issues with the redmine upload form and this should fix the issue.
+
+SI JE VAIS dans la waf policy existante et que je supprimes du .tf ces lignes, est ce que ca va desactiver le bail ?
+
+je mets quoi ici :
+  policy_settings {
+    enabled                          = true
+    mode                             = "Prevention" # Repris de ton export JSON
+    request_body_check               = true
+    max_request_body_size_in_kb      = 2000
+    file_upload_limit_in_mb          = 100
+    request_body_inspect_limit_in_kb = 2000
+  }
+
+et aussi je rajoute une allow custome rules sur le upload.js et c'est bon non pas besoin de créer une nouvelle poloicy
