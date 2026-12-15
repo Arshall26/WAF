@@ -1,35 +1,18 @@
-Module 5 : Dépannage Terraform Enterprise (Quand ça casse)
-Mise en situation : Tu viens de pousser une modification sur Bitbucket, mais le run sur Terraform Enterprise (TFE) reste bloqué, refuse de démarrer ou échoue en rouge. Pas de panique : dans 95 % des cas sur le projet Hibiscus, il s'agit de l'un des 3 incidents classiques ci-dessous.
+Hi Hamza, 
 
-5.1 Run bloqué indéfiniment en « Plan Queued »
-Symptôme : Ton nouveau run apparaît bien dans l'onglet Runs de TFE, mais il reste figé en statut Plan Queued (en file d'attente) pendant plusieurs minutes.
+During a penetration test, a vulnerability was identified in one of our web applications. 
+We need to analyze the WAF logs to establish whether this vulnerability has been exploited in the past.
 
-Cause : TFE n'exécute qu'un seul run à la fois par Workspace. Un run précédent est probablement bloqué en attente de validation manuelle (Needs Confirmation / Planned) ou un ancien verrou (State Lock) empêche la file d'avancer.
+Could you search the available Azure WAF logs for requests to api.gefa.de matching:
+•	Method: GET
+•	Path: /web-calc/v2/credit-requests
+•	Query: scope=PARTNER
 
-Procédure de déblocage :
+Please check the full URI and the path/query fields logged separately, including requests where the query parameters may be encoded or ordered differently. 
 
-Inspecter la file des Runs : Dans le Workspace concerné (SGEF ou GEFA), ouvre l'onglet Runs et regarde les runs situés sous le tien.
+Additionally, could you please let us know how long the WAF logs are currently stored for?
 
-Annuler les runs en attente : Si un ancien run est en statut Needs Confirmation (en attente d'un Confirm & Apply oublié), clique dessus puis clique sur Discard Run (ou Cancel Run).[SCREEN : Onglet Runs TFE montrant un ancien run en attente de confirmation qui bloque le nouveau run en "Plan Queued"]
-
-Vérifier le State Lock : Si aucun autre run n'est actif ni en attente, vérifie en haut à droite de la page du Workspace si un badge rouge Locked apparaît. Si oui, passe directement à la section 5.2.
-
-Relancer si nécessaire : Une fois le blocage levé, ton run en Plan Queued démarre automatiquement en quelques secondes.Vérification : Le statut passe de Plan Queued à Planning puis Planned.
-
-5.2 Le State verrouillé (« Locked State ») et le Force Unlock
-Symptôme : Le Workspace affiche un cadenas rouge Locked, et tout nouveau run échoue ou reste bloqué avec une erreur de type Error acquiring the state lock.
-
-Cause : Un run précédent a crashé brutalement ou a été interrompu avant de libérer le verrou de sécurité du fichier d'état (State).
-
-Vérification obligatoire avant un Force Unlock
-Ne fais jamais de Force Unlock pendant qu'un autre run est réellement en cours d'exécution (statut Planning ou Applying), sous peine de corrompre le State Terraform. Vérifie toujours l'onglet Runs avant d'agir.
-
-Procédure de déverrouillage :
-
-Confirmer qu'aucun run ne tourne : Va dans l'onglet Runs et assure-toi qu'aucun run n'est en cours (Planning ou Applying).
-
-Ouvrir les paramètres de verrouillage : Dans le menu du Workspace, va dans Settings > Locking (ou directement dans l'onglet States selon l'affichage TFE).
-
-Forcer le déverrouillage : Clique sur Force Unlock. TFE affiche un gros message d'avertissement (Warning) pour te prévenir des risques : puisque tu as vérifié à l'étape 1 qu'aucun run ne tourne, valide le déverrouillage.[SCREEN : Écran TFE montrant le bouton "Force Unlock" et la fenêtre de confirmation Warning]
-
-Vérifier la libération : Attends quelques secondes et rafraîchis la page.Vérification : Le badge rouge Locked a disparu en haut du Workspace. Tu peux relancer ton run via Actions > Start new run.
+Mit freundlichen Grüßen / Best regards / Meilleures salutations
+ 
+Alexandru Rusu
+Chief Information Security Officer
