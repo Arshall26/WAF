@@ -1,15 +1,10 @@
-# Fichier : waf_redmine_gefa_de.tf
+# Fichier : waf_redmine_uploads.tf
 
-# ⚠️ Le bloc de migration : empêche Terraform de détruire/recréer la policy
-moved {
-  from = azurerm_web_application_firewall_policy.waf_policies["redmine.gefa.de"]
-  to   = azurerm_web_application_firewall_policy.redmine_gefa_de
-}
-
-resource "azurerm_web_application_firewall_policy" "redmine_gefa_de" {
-  name                = "redmine.gefa.de"
+resource "azurerm_web_application_firewall_policy" "appgw_policy_redmine_uploads" {
+  name                = "appgw-policy-redmine-uploads"
   resource_group_name = var.rg_name
   location            = var.location
+
   tags = {
     bu          = "dtr"
     cia         = "biinc"
@@ -17,106 +12,30 @@ resource "azurerm_web_application_firewall_policy" "redmine_gefa_de" {
     entity      = "bit"
     env         = "prd"
   }
+
+  # ==========================================
+  # POLICY SETTINGS (Inspection du body désactivée pour /uploads.js*)
+  # ==========================================
   policy_settings {
-    enabled                          = true
-    mode                             = "Prevention" # Repris de ton export JSON
-    request_body_check               = true
-    max_request_body_size_in_kb      = 2000
-    file_upload_limit_in_mb          = 100
-    request_body_inspect_limit_in_kb = 2000
-  }
-
-
-  # ==========================================
-  # CUSTOM RULES
-  # ==========================================
-  custom_rules {
-    name      = "BlockPhpSessionUploadProgress"
-    priority  = 90
-    rule_type = "MatchRule"
-    action    = "Block"
-    
-    # Condition 1 : Vérifie si le header Content-Type contient multipart/form-data
-    match_conditions {
-      match_variables {
-        variable_name = "RequestHeaders"
-        selector      = "Content-Type"
-      }
-      operator           = "Contains"
-      negation_condition = false
-      match_values       = [
-        "multipart/form-data"
-      ]
-      transforms         = ["Lowercase"]
-    }
-
-    # Condition 2 : Vérifie si les arguments POST contiennent php_session_upload_progress
-    match_conditions {
-      match_variables {
-        variable_name = "PostArgs"
-      }
-      operator           = "Contains"
-      negation_condition = false
-      match_values       = [
-        "php_session_upload_progress"
-      ]
-      transforms         = ["Lowercase"]
-    }
+    enabled            = true
+    mode               = "Prevention"
+    request_body_check = false
   }
 
   # ==========================================
-  # CUSTOM RULES
-  # ==========================================
-  custom_rules {
-      name      = "AllowIssuesPath"
-      priority  = 10
-      rule_type = "MatchRule"
-      action    = "Allow"
-      
-      match_conditions {
-        match_variables {
-          variable_name = "RequestUri"
-        }
-        operator     = "Contains"
-        match_values = [
-          "/issues",
-        ]
-      }
-    }
-
-  # ==========================================
-  # CUSTOM RULES
-  # ==========================================
-  custom_rules {
-      name      = "AllowAuth"
-      priority  = 20
-      rule_type = "MatchRule"
-      action    = "Allow"
-      
-      match_conditions {
-        match_variables {
-          variable_name = "RequestUri"
-        }
-        operator     = "Contains"
-        match_values = [
-          "/oauth2callback",
-        ]
-      }
-    }
-  # ==========================================
-  # MANAGED RULES (Moteurs par défaut)
+  # MANAGED RULES
   # ==========================================
   managed_rules {
     managed_rule_set {
       type    = "Microsoft_DefaultRuleSet"
       version = "2.1"
-      # Aucune exclusion OWASP sur cet environnement
     }
+  }
 
-    managed_rule_set {
-      type    = "Microsoft_BotManagerRuleSet"
-      version = "1.0"
-      # Aucune règle Bot désactivée sur cet environnement
-    }
+  # Protection contre le drift (HTTPDDoSRuleSet / versions DRS sur le portail)
+  lifecycle {
+    ignore_changes = [
+      managed_rules[0].managed_rule_set
+    ]
   }
 }
