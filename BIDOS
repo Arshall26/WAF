@@ -1,18 +1,22 @@
-J'ai recu une demande là /
+# Fichier : waf_redmine_gefa_de.tf
 
-Azure: appgw-sas-inbound-gefa-appgw01-germanywestcentral // appgw-policy-bit-gefa
-Please create a new WAF Policy named appgw-policy-redmine-uploads (using Microsoft_DefaultRuleSet 2.1) with the following Policy Settings disabled:
+# ⚠️ Le bloc de migration : empêche Terraform de détruire/recréer la policy
+moved {
+  from = azurerm_web_application_firewall_policy.waf_policies["redmine.gefa.de"]
+  to   = azurerm_web_application_firewall_policy.redmine_gefa_de
+}
 
-Enforce request body inspection
-Enforce custom maximum request body limit
-
-In the routing rules for redmine.gefa.de / redmine.gefa-a.de, please add a path-based rule for /uploads.js* pointing to the same backend pool and backend settings, and associate it with appgw-policy-redmine-uploads.
-
-Reason for that is that we are still facing issues with the redmine upload form and this should fix the issue.
-
-SI JE VAIS dans la waf policy existante et que je supprimes du .tf ces lignes, est ce que ca va desactiver le bail ?
-
-je mets quoi ici :
+resource "azurerm_web_application_firewall_policy" "redmine_gefa_de" {
+  name                = "redmine.gefa.de"
+  resource_group_name = var.rg_name
+  location            = var.location
+  tags = {
+    bu          = "dtr"
+    cia         = "biinc"
+    description = "Resource group for infra"
+    entity      = "bit"
+    env         = "prd"
+  }
   policy_settings {
     enabled                          = true
     mode                             = "Prevention" # Repris de ton export JSON
@@ -22,4 +26,97 @@ je mets quoi ici :
     request_body_inspect_limit_in_kb = 2000
   }
 
-et aussi je rajoute une allow custome rules sur le upload.js et c'est bon non pas besoin de créer une nouvelle poloicy
+
+  # ==========================================
+  # CUSTOM RULES
+  # ==========================================
+  custom_rules {
+    name      = "BlockPhpSessionUploadProgress"
+    priority  = 90
+    rule_type = "MatchRule"
+    action    = "Block"
+    
+    # Condition 1 : Vérifie si le header Content-Type contient multipart/form-data
+    match_conditions {
+      match_variables {
+        variable_name = "RequestHeaders"
+        selector      = "Content-Type"
+      }
+      operator           = "Contains"
+      negation_condition = false
+      match_values       = [
+        "multipart/form-data"
+      ]
+      transforms         = ["Lowercase"]
+    }
+
+    # Condition 2 : Vérifie si les arguments POST contiennent php_session_upload_progress
+    match_conditions {
+      match_variables {
+        variable_name = "PostArgs"
+      }
+      operator           = "Contains"
+      negation_condition = false
+      match_values       = [
+        "php_session_upload_progress"
+      ]
+      transforms         = ["Lowercase"]
+    }
+  }
+
+  # ==========================================
+  # CUSTOM RULES
+  # ==========================================
+  custom_rules {
+      name      = "AllowIssuesPath"
+      priority  = 10
+      rule_type = "MatchRule"
+      action    = "Allow"
+      
+      match_conditions {
+        match_variables {
+          variable_name = "RequestUri"
+        }
+        operator     = "Contains"
+        match_values = [
+          "/issues",
+        ]
+      }
+    }
+
+  # ==========================================
+  # CUSTOM RULES
+  # ==========================================
+  custom_rules {
+      name      = "AllowAuth"
+      priority  = 20
+      rule_type = "MatchRule"
+      action    = "Allow"
+      
+      match_conditions {
+        match_variables {
+          variable_name = "RequestUri"
+        }
+        operator     = "Contains"
+        match_values = [
+          "/oauth2callback",
+        ]
+      }
+    }
+  # ==========================================
+  # MANAGED RULES (Moteurs par défaut)
+  # ==========================================
+  managed_rules {
+    managed_rule_set {
+      type    = "Microsoft_DefaultRuleSet"
+      version = "2.1"
+      # Aucune exclusion OWASP sur cet environnement
+    }
+
+    managed_rule_set {
+      type    = "Microsoft_BotManagerRuleSet"
+      version = "1.0"
+      # Aucune règle Bot désactivée sur cet environnement
+    }
+  }
+}
