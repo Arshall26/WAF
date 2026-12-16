@@ -1,42 +1,8 @@
-ok j'ai merdé ou on a merdé jsp à toi de me dire : j'ai des erreurs :
+DROP TABLE IF EXISTS dbo.[@pipeline().parameters.p_billing_prefix_azure_actual_0];
+DROP TABLE IF EXISTS dbo.[@pipeline().parameters.p_billing_prefix_azure_actual_n];
+DROP TABLE IF EXISTS dbo.[@pipeline().parameters.p_billing_prefix_azure_amortized_n];
 
-Copy_Amort_All
-Error code
-SqlOperationFailed
-Failure type
-User configuration issue
-Details
- Failure happened on 'Sink' side. ErrorCode=SqlOperationFailed,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=A database operation failed. Please search error to get more details.,Source=Microsoft.DataTransfer.Connectors.MSSQL,''Type=System.InvalidOperationException,Message=Cannot access destination table '[dbo].[november_2026_azure_amortized_n]'.,Source=Microsoft.Data.SqlClient,''Type=Microsoft.Data.SqlClient.SqlException,Message=Invalid object name 'dbo.november_2026_azure_amortized_n'.,Source=Framework Microsoft SqlClient Data Provider,' 
-Activity ID
- 2cfa302d-6602-4670-b078-2e8095261a15 
-
-Error details
-Get_Actual_Files
-Error code
-2011
-Failure type
-User configuration issue
-Details
- The required Blob is missing. Folder path: exports/actual/finops-actual-cost/20261001-20261031/ac9e620e-0c87-4b4b-9404-0cdd1016622cad1-6e5e72ebddc9/. 
-Activity ID
- 0f1de6ca-83d9-48b4-aa4e-780920beb948 
-
-Error details
-Copy_Actual_0
-Error code
-UserErrorSourceBlobNotExist
-Failure type
-User configuration issue
-Details
- ErrorCode=UserErrorSourceBlobNotExist,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=The required Blob is missing. Folder path: exports/actual/finops-actual-cost/20261001-20261031/ac9e620e-0c87-4b4b-9404-0cdd1016622cad1-6e5e72ebddc9/.,Source=Microsoft.DataTransfer.ClientLibrary,' 
-Activity ID
- 67e60c3a-4afa-4600-a2b5-27070dab1c35 
-
-
-Prepare_Tables
-Succeeded
-Script
-12/16/2026, 5:20:27 PM
-1m 13s
-integrationRuntimeManagedVnet (North Europe)
-f2b6c28c-28a3-404e-845b-94712ba12fd8
+SELECT name, create_date
+FROM sys.tables
+WHERE SCHEMA_NAME(schema_id) = 'dbo'
+ORDER BY create_date DESC;
