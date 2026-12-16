@@ -1,12 +1,43 @@
-j'ai success partout j'avais un exports en plus par contre une erreur pour la partie amort :
+Ok c'est parfait avec les petites corrections qu'on a faites tout roule nickel les tables sont nickel maintenant j'ai d'autres petits changements à faire demandé par mon client.
 
-Error details
-Copy_Amort_All
-Error code
-UserErrorSourceBlobNotExist
-Failure type
-User configuration issue
-Details
- ErrorCode=UserErrorSourceBlobNotExist,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=The required Blob is missing. Folder path: exports/amortized/finops-actual-cost/20261101-20261130/39b55866-db00-4fe2-a073-27a708fc6518/.,Source=Microsoft.DataTransfer.ClientLibrary,' 
-Activity ID
- 56777321-107e-4ff2-a76d-c5929b510d2c 
+déjà première chose tu vois nous on se basait sur le mois marqué dans le nom du dossier contenant les export dans le storage account yavait 11 dedans donc on a déduits que c'était novembre, apparemment d'après Bill c'est le billing de decembre : "The data in the tables you created have data from November usage.  Historically these tables are named for billing month.  We should maintain this to avoid confusion going forward.  So the table you loaded should be labled "december".   
+ 
+select min_date = min(date), max_date = max(date) from december_2026_azure_actual_0
+
+donc en gros le 11 là c'est decembre là tu me diras ce qu'il faut faire comme changement et aussi il veux le nom du mois entier dans la table et pas "nov" ou "dec"
+
+aussi second point : nous on avait mis "_amort" lui il veut "_amortized" en entier donc on va changer ca aussi
+ 
+ I also noticed my procedure was expecting full month name on tables, as well as "_amortized" in table name, not "_amort".  So I renamed the tables...
+ 
+december_2026_azure_actual_n
+december_2026_azure_amortized_n
+december_2026_azure_actual_0
+
+et dernier point :
+
+Can you update the Azure FinOps ADF pipeline to convert the following fields to the appropriate SQL datatypes during ingestion? Currently, they're being created as NVARCHAR(MAX), which is causing issues with downstream SQL processing.
+ 
+Change to FLOAT:
+effectivePrice
+quantity
+costInBillingCurrency
+costInPricingCurrency
+costInUsd
+paygCostInBillingCurrency
+paygCostInUsd
+exchangeRatePricingToBilling
+PayGPrice
+unitPrice
+Change to DATE:
+billingPeriodStartDate
+billingPeriodEndDate
+servicePeriodStartDate
+servicePeriodEndDate
+date
+exchangeRateDate
+Please apply these changes consistently across the actual_0, actual_n, and amortized_n tables, keeping the existing column names and order.
+ 
+We can leave the remaining fields as NVARCHAR(MAX).
+
+et aussi on va tester le load sur october usage donc november billing, je veux que tu me donnes les etapes claires etapes par etapes comme on fait d'habitude
