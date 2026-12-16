@@ -1,3 +1,74 @@
-DROP TABLE IF EXISTS dbo.[pipeline().parameters.p_billing_prefix_azure_actual_0];
-DROP TABLE IF EXISTS dbo.[pipeline().parameters.p_billing_prefix_azure_actual_n];
-DROP TABLE IF EXISTS dbo.[pipeline().parameters.p_billing_prefix_azure_amortized_n];
+encore des erreurs cette fois ci c'est allé plus loin que le dernier run bon je te mets tout :
+
+Error details
+Copy_Actual_File_N
+Error code
+SqlOperationFailed
+Failure type
+User configuration issue
+Details
+ Failure happened on 'Sink' side. ErrorCode=SqlOperationFailed,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=A database operation failed. Please search error to get more details.,Source=Microsoft.DataTransfer.Connectors.MSSQL,''Type=System.InvalidOperationException,Message=Cannot access destination table '[dbo].[november_2026_azure_actual_n]'.,Source=Microsoft.Data.SqlClient,''Type=Microsoft.Data.SqlClient.SqlException,Message=Invalid object name 'dbo.november_2026_azure_actual_n'.,Source=Framework Microsoft SqlClient Data Provider,' 
+Activity ID
+ 15e63bbb-b22f-4e05-97bd-05cf02fd918b 
+
+Error details
+Copy_Actual_File_N
+Error code
+SqlOperationFailed
+Failure type
+User configuration issue
+Details
+ Failure happened on 'Sink' side. ErrorCode=SqlOperationFailed,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=A database operation failed. Please search error to get more details.,Source=Microsoft.DataTransfer.Connectors.MSSQL,''Type=System.InvalidOperationException,Message=Cannot access destination table '[dbo].[november_2026_azure_actual_n]'.,Source=Microsoft.Data.SqlClient,''Type=Microsoft.Data.SqlClient.SqlException,Message=Invalid object name 'dbo.november_2026_azure_actual_n'.,Source=Framework Microsoft SqlClient Data Provider,' 
+Activity ID
+ 027c19b9-3a72-47a5-abca-cf8d7902f0af 
+
+ainsi de suite sur tout les N
+
+ensuite 
+
+Filter_Actual_1_to_N
+Succeeded
+Filter
+12/16/2026, 5:44:08 PM
+Less than 1s
+817d44e3-ee4c-4627-8998-d4677a5e77c9
+
+
+Get_Actual_Files
+Succeeded
+Get Metadata
+12/16/2026, 5:43:59 PM
+8s
+integrationRuntimeManagedVnet (North Europe)
+5fac1458-98f9-40ed-ba8d-40fa99d2cc0d
+
+Error details
+Copy_Actual_0
+Error code
+SqlOperationFailed
+Failure type
+User configuration issue
+Details
+ Failure happened on 'Sink' side. ErrorCode=SqlOperationFailed,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=A database operation failed. Please search error to get more details.,Source=Microsoft.DataTransfer.Connectors.MSSQL,''Type=System.InvalidOperationException,Message=Cannot access destination table '[dbo].[november_2026_azure_actual_0]'.,Source=Microsoft.Data.SqlClient,''Type=Microsoft.Data.SqlClient.SqlException,Message=Invalid object name 'dbo.november_2026_azure_actual_0'.,Source=Framework Microsoft SqlClient Data Provider,' 
+Activity ID
+ 358452ee-a8fe-4816-95e1-19a2760bb8
+
+Error details
+Copy_Amort_All
+Error code
+SqlOperationFailed
+Failure type
+User configuration issue
+Details
+ Failure happened on 'Sink' side. ErrorCode=SqlOperationFailed,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=A database operation failed. Please search error to get more details.,Source=Microsoft.DataTransfer.Connectors.MSSQL,''Type=System.InvalidOperationException,Message=Cannot access destination table '[dbo].[november_2026_azure_amortized_n]'.,Source=Microsoft.Data.SqlClient,''Type=Microsoft.Data.SqlClient.SqlException,Message=Invalid object name 'dbo.november_2026_azure_amortized_n'.,Source=Framework Microsoft SqlClient Data Provider,' 
+Activity ID
+ 786681c7-a734-4e49-9cd2-459ceeeb5030 
+
+Prepare_Tables
+Succeeded
+Script
+12/16/2026, 5:42:24 PM
+1m 35s
+integrationRuntimeManagedVnet (North Europe)
+9dfae616-7d99-41b8-a896-971534cb6a5f
+
