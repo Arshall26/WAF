@@ -1,5 +1,27 @@
-Copy_Actual_0 : p_table_name = @concat(pipeline().parameters.p_billing_prefix, '_azure_actual_0') | Table option = Use existing | Table lock = coché.
-
-Copy_Actual_File_N (double-clique dans ForEach_Actual_1_to_N) : p_table_name = @concat(pipeline().parameters.p_billing_prefix, '_azure_actual_n') | Table option = Use existing | Table lock = décoché (indispensable pour l'écriture parallèle du ForEach). Reviens ensuite sur PL_Ingest_FinOps_Billing via le fil d'Ariane.
-
-Copy_Amort_All : p_table_name = @concat(pipeline().parameters.p_billing_prefix, '_azure_amortized_n') | Table option = Use existing | Table lock = coché.
+SELECT
+    t.name AS table_name,
+    STRING_AGG(
+        CAST(
+            QUOTENAME(c.name) + ' ' +
+            CASE
+                WHEN LOWER(c.name) IN (
+                    'effectiveprice', 'quantity', 'costinbillingcurrency',
+                    'costinpricingcurrency', 'costinusd', 'paygcostinbillingcurrency',
+                    'paygcostinusd', 'exchangeratepricingtobilling',
+                    'paygprice', 'unitprice'
+                ) THEN 'FLOAT'
+                WHEN LOWER(c.name) IN (
+                    'billingperiodstartdate', 'billingperiodenddate',
+                    'serviceperiodstartdate', 'serviceperiodenddate',
+                    'date', 'exchangeratedate'
+                ) THEN 'DATE'
+                ELSE 'NVARCHAR(MAX)'
+            END + ' NULL'
+        AS NVARCHAR(MAX)),
+        ', '
+    ) WITHIN GROUP (ORDER BY c.column_id) AS col_defs
+FROM sys.tables t
+JOIN sys.columns c ON c.object_id = t.object_id
+WHERE SCHEMA_NAME(t.schema_id) = 'dbo'
+  AND t.name IN ('december_2026_azure_actual_0', 'december_2026_azure_amortized_n')
+GROUP BY t.name;
