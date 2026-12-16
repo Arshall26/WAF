@@ -1,13 +1,1 @@
-Bonjour [Prénom],
 
-Suite à une demande pour résoudre des blocages d'upload sur Redmine, nous venons de déployer une nouvelle WAF Policy dédiée : appgw-policy-redmine-uploads.
-
-N'ayant pas les droits de modification sur les règles de routage de l'Application Gateway, pourrais-tu stp effectuer le changement suivant sur appgw-sas-inbound-gefa-appgw01-germanywestcentral ?
-
-Règles de routage concernées : redmine.gefa.de et redmine.gefa-a.de
-
-Action 1 : Ajouter une Path-based rule sur le chemin /uploads.js* pointant vers les mêmes Backend Pool et Backend Settings existants.
-
-Action 2 : Associer ce chemin /uploads.js* à la WAF Policy appgw-policy-redmine-uploads.
-
-Dis-moi dès que c'est fait pour qu'on puisse lancer le test d'upload avec l'équipe. Merci beaucoup !
