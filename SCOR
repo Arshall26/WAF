@@ -1,7 +1,82 @@
-j'ai bien deux lignes 
+DECLARE @t_actual_0 NVARCHAR(256) = @prefix + N'_azure_actual_0';
+DECLARE @t_actual_n NVARCHAR(256) = @prefix + N'_azure_actual_n';
+DECLARE @t_amort_n  NVARCHAR(256) = @prefix + N'_azure_amortized_n';
 
-december_2026_azure_actual_0 : 
-[invoiceId] NVARCHAR(MAX) NULL, [previousInvoiceId] NVARCHAR(MAX) NULL, [billingAccountId] NVARCHAR(MAX) NULL, [billingAccountName] NVARCHAR(MAX) NULL, [billingProfileId] NVARCHAR(MAX) NULL, [billingProfileName] NVARCHAR(MAX) NULL, [invoiceSectionId] NVARCHAR(MAX) NULL, [invoiceSectionName] NVARCHAR(MAX) NULL, [resellerName] NVARCHAR(MAX) NULL, [resellerMpnId] NVARCHAR(MAX) NULL, [costCenter] NVARCHAR(MAX) NULL, [billingPeriodEndDate] DATE NULL, [billingPeriodStartDate] DATE NULL, [servicePeriodEndDate] DATE NULL, [servicePeriodStartDate] DATE NULL, [date] DATE NULL, [serviceFamily] NVARCHAR(MAX) NULL, [productOrderId] NVARCHAR(MAX) NULL, [productOrderName] NVARCHAR(MAX) NULL, [consumedService] NVARCHAR(MAX) NULL, [meterId] NVARCHAR(MAX) NULL, [meterName] NVARCHAR(MAX) NULL, [meterCategory] NVARCHAR(MAX) NULL, [meterSubCategory] NVARCHAR(MAX) NULL, [meterRegion] NVARCHAR(MAX) NULL, [ProductId] NVARCHAR(MAX) NULL, [ProductName] NVARCHAR(MAX) NULL, [SubscriptionId] NVARCHAR(MAX) NULL, [subscriptionName] NVARCHAR(MAX) NULL, [publisherType] NVARCHAR(MAX) NULL, [publisherId] NVARCHAR(MAX) NULL, [publisherName] NVARCHAR(MAX) NULL, [resourceGroupName] NVARCHAR(MAX) NULL, [ResourceId] NVARCHAR(MAX) NULL, [resourceLocation] NVARCHAR(MAX) NULL, [location] NVARCHAR(MAX) NULL, [effectivePrice] FLOAT NULL, [quantity] FLOAT NULL, [unitOfMeasure] NVARCHAR(MAX) NULL, [chargeType] NVARCHAR(MAX) NULL, [billingCurrency] NVARCHAR(MAX) NULL, [pricingCurrency] NVARCHAR(MAX) NULL, [costInBillingCurrency] FLOAT NULL, [costInPricingCurrency] FLOAT NULL, [costInUsd] FLOAT NULL, [paygCostInBillingCurrency] FLOAT NULL, [paygCostInUsd] FLOAT NULL, [exchangeRatePricingToBilling] FLOAT NULL, [exchangeRateDate] DATE NULL, [isAzureCreditEligible] NVARCHAR(MAX) NULL, [serviceInfo1] NVARCHAR(MAX) NULL, [serviceInfo2] NVARCHAR(MAX) NULL, [additionalInfo] NVARCHAR(MAX) NULL, [tags] NVARCHAR(MAX) NULL, [PayGPrice] FLOAT NULL, [frequency] NVARCHAR(MAX) NULL, [term] NVARCHAR(MAX) NULL, [reservationId] NVARCHAR(MAX) NULL, [reservationName] NVARCHAR(MAX) NULL, [pricingModel] NVARCHAR(MAX) NULL, [unitPrice] FLOAT NULL, [costAllocationRuleName] NVARCHAR(MAX) NULL, [benefitId] NVARCHAR(MAX) NULL, [benefitName] NVARCHAR(MAX) NULL, [provider] NVARCHAR(MAX) NULL
+DECLARE @cols NVARCHAR(MAX) = N'
+    [invoiceId] NVARCHAR(MAX) NULL,
+    [previousInvoiceId] NVARCHAR(MAX) NULL,
+    [billingAccountId] NVARCHAR(MAX) NULL,
+    [billingAccountName] NVARCHAR(MAX) NULL,
+    [billingProfileId] NVARCHAR(MAX) NULL,
+    [billingProfileName] NVARCHAR(MAX) NULL,
+    [invoiceSectionId] NVARCHAR(MAX) NULL,
+    [invoiceSectionName] NVARCHAR(MAX) NULL,
+    [resellerName] NVARCHAR(MAX) NULL,
+    [resellerMpnId] NVARCHAR(MAX) NULL,
+    [costCenter] NVARCHAR(MAX) NULL,
+    [billingPeriodEndDate] DATE NULL,
+    [billingPeriodStartDate] DATE NULL,
+    [servicePeriodEndDate] DATE NULL,
+    [servicePeriodStartDate] DATE NULL,
+    [date] DATE NULL,
+    [serviceFamily] NVARCHAR(MAX) NULL,
+    [productOrderId] NVARCHAR(MAX) NULL,
+    [productOrderName] NVARCHAR(MAX) NULL,
+    [consumedService] NVARCHAR(MAX) NULL,
+    [meterId] NVARCHAR(MAX) NULL,
+    [meterName] NVARCHAR(MAX) NULL,
+    [meterCategory] NVARCHAR(MAX) NULL,
+    [meterSubCategory] NVARCHAR(MAX) NULL,
+    [meterRegion] NVARCHAR(MAX) NULL,
+    [ProductId] NVARCHAR(MAX) NULL,
+    [ProductName] NVARCHAR(MAX) NULL,
+    [SubscriptionId] NVARCHAR(MAX) NULL,
+    [subscriptionName] NVARCHAR(MAX) NULL,
+    [publisherType] NVARCHAR(MAX) NULL,
+    [publisherId] NVARCHAR(MAX) NULL,
+    [publisherName] NVARCHAR(MAX) NULL,
+    [resourceGroupName] NVARCHAR(MAX) NULL,
+    [ResourceId] NVARCHAR(MAX) NULL,
+    [resourceLocation] NVARCHAR(MAX) NULL,
+    [location] NVARCHAR(MAX) NULL,
+    [effectivePrice] FLOAT NULL,
+    [quantity] FLOAT NULL,
+    [unitOfMeasure] NVARCHAR(MAX) NULL,
+    [chargeType] NVARCHAR(MAX) NULL,
+    [billingCurrency] NVARCHAR(MAX) NULL,
+    [pricingCurrency] NVARCHAR(MAX) NULL,
+    [costInBillingCurrency] FLOAT NULL,
+    [costInPricingCurrency] FLOAT NULL,
+    [costInUsd] FLOAT NULL,
+    [paygCostInBillingCurrency] FLOAT NULL,
+    [paygCostInUsd] FLOAT NULL,
+    [exchangeRatePricingToBilling] FLOAT NULL,
+    [exchangeRateDate] DATE NULL,
+    [isAzureCreditEligible] NVARCHAR(MAX) NULL,
+    [serviceInfo1] NVARCHAR(MAX) NULL,
+    [serviceInfo2] NVARCHAR(MAX) NULL,
+    [additionalInfo] NVARCHAR(MAX) NULL,
+    [tags] NVARCHAR(MAX) NULL,
+    [PayGPrice] FLOAT NULL,
+    [frequency] NVARCHAR(MAX) NULL,
+    [term] NVARCHAR(MAX) NULL,
+    [reservationId] NVARCHAR(MAX) NULL,
+    [reservationName] NVARCHAR(MAX) NULL,
+    [pricingModel] NVARCHAR(MAX) NULL,
+    [unitPrice] FLOAT NULL,
+    [costAllocationRuleName] NVARCHAR(MAX) NULL,
+    [benefitId] NVARCHAR(MAX) NULL,
+    [benefitName] NVARCHAR(MAX) NULL,
+    [provider] NVARCHAR(MAX) NULL
+';
 
-december_2026_azure_amortized_n :
-[invoiceId] NVARCHAR(MAX) NULL, [previousInvoiceId] NVARCHAR(MAX) NULL, [billingAccountId] NVARCHAR(MAX) NULL, [billingAccountName] NVARCHAR(MAX) NULL, [billingProfileId] NVARCHAR(MAX) NULL, [billingProfileName] NVARCHAR(MAX) NULL, [invoiceSectionId] NVARCHAR(MAX) NULL, [invoiceSectionName] NVARCHAR(MAX) NULL, [resellerName] NVARCHAR(MAX) NULL, [resellerMpnId] NVARCHAR(MAX) NULL, [costCenter] NVARCHAR(MAX) NULL, [billingPeriodEndDate] DATE NULL, [billingPeriodStartDate] DATE NULL, [servicePeriodEndDate] DATE NULL, [servicePeriodStartDate] DATE NULL, [date] DATE NULL, [serviceFamily] NVARCHAR(MAX) NULL, [productOrderId] NVARCHAR(MAX) NULL, [productOrderName] NVARCHAR(MAX) NULL, [consumedService] NVARCHAR(MAX) NULL, [meterId] NVARCHAR(MAX) NULL, [meterName] NVARCHAR(MAX) NULL, [meterCategory] NVARCHAR(MAX) NULL, [meterSubCategory] NVARCHAR(MAX) NULL, [meterRegion] NVARCHAR(MAX) NULL, [ProductId] NVARCHAR(MAX) NULL, [ProductName] NVARCHAR(MAX) NULL, [SubscriptionId] NVARCHAR(MAX) NULL, [subscriptionName] NVARCHAR(MAX) NULL, [publisherType] NVARCHAR(MAX) NULL, [publisherId] NVARCHAR(MAX) NULL, [publisherName] NVARCHAR(MAX) NULL, [resourceGroupName] NVARCHAR(MAX) NULL, [ResourceId] NVARCHAR(MAX) NULL, [resourceLocation] NVARCHAR(MAX) NULL, [location] NVARCHAR(MAX) NULL, [effectivePrice] FLOAT NULL, [quantity] FLOAT NULL, [unitOfMeasure] NVARCHAR(MAX) NULL, [chargeType] NVARCHAR(MAX) NULL, [billingCurrency] NVARCHAR(MAX) NULL, [pricingCurrency] NVARCHAR(MAX) NULL, [costInBillingCurrency] FLOAT NULL, [costInPricingCurrency] FLOAT NULL, [costInUsd] FLOAT NULL, [paygCostInBillingCurrency] FLOAT NULL, [paygCostInUsd] FLOAT NULL, [exchangeRatePricingToBilling] FLOAT NULL, [exchangeRateDate] DATE NULL, [isAzureCreditEligible] NVARCHAR(MAX) NULL, [serviceInfo1] NVARCHAR(MAX) NULL, [serviceInfo2] NVARCHAR(MAX) NULL, [additionalInfo] NVARCHAR(MAX) NULL, [tags] NVARCHAR(MAX) NULL, [PayGPrice] FLOAT NULL, [frequency] NVARCHAR(MAX) NULL, [term] NVARCHAR(MAX) NULL, [reservationId] NVARCHAR(MAX) NULL, [reservationName] NVARCHAR(MAX) NULL, [pricingModel] NVARCHAR(MAX) NULL, [unitPrice] FLOAT NULL, [costAllocationRuleName] NVARCHAR(MAX) NULL, [benefitId] NVARCHAR(MAX) NULL, [benefitName] NVARCHAR(MAX) NULL, [provider] NVARCHAR(MAX) NULL
+DECLARE @sql NVARCHAR(MAX) =
+    CAST(N'' AS NVARCHAR(MAX)) +
+    N'DROP TABLE IF EXISTS dbo.' + QUOTENAME(@t_actual_0) + N'; ' +
+    N'DROP TABLE IF EXISTS dbo.' + QUOTENAME(@t_actual_n) + N'; ' +
+    N'DROP TABLE IF EXISTS dbo.' + QUOTENAME(@t_amort_n)  + N'; ' +
+    N'CREATE TABLE dbo.' + QUOTENAME(@t_actual_0) + N' (' + @cols + N'); ' +
+    N'CREATE TABLE dbo.' + QUOTENAME(@t_actual_n) + N' (' + @cols + N'); ' +
+    N'CREATE TABLE dbo.' + QUOTENAME(@t_amort_n)  + N' (' + @cols + N');';
+
+EXEC sp_executesql @sql;
