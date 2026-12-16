@@ -1,4 +1,4 @@
-SELECT TOP 10 name, create_date
-FROM sys.tables
-WHERE SCHEMA_NAME(schema_id) = 'dbo'
-ORDER BY create_date DESC;
+je les vois en effet ils sont là :
+pipeline().parameters.p_billing_prefix_azure_amortized_n	2026-12-16 16:21:36.990
+pipeline().parameters.p_billing_prefix_azure_actual_n	2026-12-16 16:21:36.980
+pipeline().parameters.p_billing_prefix_azure_actual_0	2026-12-16 16:21:36.760
