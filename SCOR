@@ -1,4 +1,3 @@
-je les vois en effet ils sont là :
-pipeline().parameters.p_billing_prefix_azure_amortized_n	2026-12-16 16:21:36.990
-pipeline().parameters.p_billing_prefix_azure_actual_n	2026-12-16 16:21:36.980
-pipeline().parameters.p_billing_prefix_azure_actual_0	2026-12-16 16:21:36.760
+DROP TABLE IF EXISTS dbo.[pipeline().parameters.p_billing_prefix_azure_actual_0];
+DROP TABLE IF EXISTS dbo.[pipeline().parameters.p_billing_prefix_azure_actual_n];
+DROP TABLE IF EXISTS dbo.[pipeline().parameters.p_billing_prefix_azure_amortized_n];
