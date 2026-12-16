@@ -1,82 +1,42 @@
-DECLARE @t_actual_0 NVARCHAR(256) = @prefix + N'_azure_actual_0';
-DECLARE @t_actual_n NVARCHAR(256) = @prefix + N'_azure_actual_n';
-DECLARE @t_amort_n  NVARCHAR(256) = @prefix + N'_azure_amortized_n';
+ok j'ai merdé ou on a merdé jsp à toi de me dire : j'ai des erreurs :
 
-DECLARE @cols NVARCHAR(MAX) = N'
-    [invoiceId] NVARCHAR(MAX) NULL,
-    [previousInvoiceId] NVARCHAR(MAX) NULL,
-    [billingAccountId] NVARCHAR(MAX) NULL,
-    [billingAccountName] NVARCHAR(MAX) NULL,
-    [billingProfileId] NVARCHAR(MAX) NULL,
-    [billingProfileName] NVARCHAR(MAX) NULL,
-    [invoiceSectionId] NVARCHAR(MAX) NULL,
-    [invoiceSectionName] NVARCHAR(MAX) NULL,
-    [resellerName] NVARCHAR(MAX) NULL,
-    [resellerMpnId] NVARCHAR(MAX) NULL,
-    [costCenter] NVARCHAR(MAX) NULL,
-    [billingPeriodEndDate] DATE NULL,
-    [billingPeriodStartDate] DATE NULL,
-    [servicePeriodEndDate] DATE NULL,
-    [servicePeriodStartDate] DATE NULL,
-    [date] DATE NULL,
-    [serviceFamily] NVARCHAR(MAX) NULL,
-    [productOrderId] NVARCHAR(MAX) NULL,
-    [productOrderName] NVARCHAR(MAX) NULL,
-    [consumedService] NVARCHAR(MAX) NULL,
-    [meterId] NVARCHAR(MAX) NULL,
-    [meterName] NVARCHAR(MAX) NULL,
-    [meterCategory] NVARCHAR(MAX) NULL,
-    [meterSubCategory] NVARCHAR(MAX) NULL,
-    [meterRegion] NVARCHAR(MAX) NULL,
-    [ProductId] NVARCHAR(MAX) NULL,
-    [ProductName] NVARCHAR(MAX) NULL,
-    [SubscriptionId] NVARCHAR(MAX) NULL,
-    [subscriptionName] NVARCHAR(MAX) NULL,
-    [publisherType] NVARCHAR(MAX) NULL,
-    [publisherId] NVARCHAR(MAX) NULL,
-    [publisherName] NVARCHAR(MAX) NULL,
-    [resourceGroupName] NVARCHAR(MAX) NULL,
-    [ResourceId] NVARCHAR(MAX) NULL,
-    [resourceLocation] NVARCHAR(MAX) NULL,
-    [location] NVARCHAR(MAX) NULL,
-    [effectivePrice] FLOAT NULL,
-    [quantity] FLOAT NULL,
-    [unitOfMeasure] NVARCHAR(MAX) NULL,
-    [chargeType] NVARCHAR(MAX) NULL,
-    [billingCurrency] NVARCHAR(MAX) NULL,
-    [pricingCurrency] NVARCHAR(MAX) NULL,
-    [costInBillingCurrency] FLOAT NULL,
-    [costInPricingCurrency] FLOAT NULL,
-    [costInUsd] FLOAT NULL,
-    [paygCostInBillingCurrency] FLOAT NULL,
-    [paygCostInUsd] FLOAT NULL,
-    [exchangeRatePricingToBilling] FLOAT NULL,
-    [exchangeRateDate] DATE NULL,
-    [isAzureCreditEligible] NVARCHAR(MAX) NULL,
-    [serviceInfo1] NVARCHAR(MAX) NULL,
-    [serviceInfo2] NVARCHAR(MAX) NULL,
-    [additionalInfo] NVARCHAR(MAX) NULL,
-    [tags] NVARCHAR(MAX) NULL,
-    [PayGPrice] FLOAT NULL,
-    [frequency] NVARCHAR(MAX) NULL,
-    [term] NVARCHAR(MAX) NULL,
-    [reservationId] NVARCHAR(MAX) NULL,
-    [reservationName] NVARCHAR(MAX) NULL,
-    [pricingModel] NVARCHAR(MAX) NULL,
-    [unitPrice] FLOAT NULL,
-    [costAllocationRuleName] NVARCHAR(MAX) NULL,
-    [benefitId] NVARCHAR(MAX) NULL,
-    [benefitName] NVARCHAR(MAX) NULL,
-    [provider] NVARCHAR(MAX) NULL
-';
+Copy_Amort_All
+Error code
+SqlOperationFailed
+Failure type
+User configuration issue
+Details
+ Failure happened on 'Sink' side. ErrorCode=SqlOperationFailed,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=A database operation failed. Please search error to get more details.,Source=Microsoft.DataTransfer.Connectors.MSSQL,''Type=System.InvalidOperationException,Message=Cannot access destination table '[dbo].[november_2026_azure_amortized_n]'.,Source=Microsoft.Data.SqlClient,''Type=Microsoft.Data.SqlClient.SqlException,Message=Invalid object name 'dbo.november_2026_azure_amortized_n'.,Source=Framework Microsoft SqlClient Data Provider,' 
+Activity ID
+ 2cfa302d-6602-4670-b078-2e8095261a15 
 
-DECLARE @sql NVARCHAR(MAX) =
-    CAST(N'' AS NVARCHAR(MAX)) +
-    N'DROP TABLE IF EXISTS dbo.' + QUOTENAME(@t_actual_0) + N'; ' +
-    N'DROP TABLE IF EXISTS dbo.' + QUOTENAME(@t_actual_n) + N'; ' +
-    N'DROP TABLE IF EXISTS dbo.' + QUOTENAME(@t_amort_n)  + N'; ' +
-    N'CREATE TABLE dbo.' + QUOTENAME(@t_actual_0) + N' (' + @cols + N'); ' +
-    N'CREATE TABLE dbo.' + QUOTENAME(@t_actual_n) + N' (' + @cols + N'); ' +
-    N'CREATE TABLE dbo.' + QUOTENAME(@t_amort_n)  + N' (' + @cols + N');';
+Error details
+Get_Actual_Files
+Error code
+2011
+Failure type
+User configuration issue
+Details
+ The required Blob is missing. Folder path: exports/actual/finops-actual-cost/20261001-20261031/ac9e620e-0c87-4b4b-9404-0cdd1016622cad1-6e5e72ebddc9/. 
+Activity ID
+ 0f1de6ca-83d9-48b4-aa4e-780920beb948 
 
-EXEC sp_executesql @sql;
+Error details
+Copy_Actual_0
+Error code
+UserErrorSourceBlobNotExist
+Failure type
+User configuration issue
+Details
+ ErrorCode=UserErrorSourceBlobNotExist,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=The required Blob is missing. Folder path: exports/actual/finops-actual-cost/20261001-20261031/ac9e620e-0c87-4b4b-9404-0cdd1016622cad1-6e5e72ebddc9/.,Source=Microsoft.DataTransfer.ClientLibrary,' 
+Activity ID
+ 67e60c3a-4afa-4600-a2b5-27070dab1c35 
+
+
+Prepare_Tables
+Succeeded
+Script
+12/16/2026, 5:20:27 PM
+1m 13s
+integrationRuntimeManagedVnet (North Europe)
+f2b6c28c-28a3-404e-845b-94712ba12fd8
