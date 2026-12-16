@@ -1,8 +1,6 @@
-DROP TABLE IF EXISTS dbo.[@pipeline().parameters.p_billing_prefix_azure_actual_0];
-DROP TABLE IF EXISTS dbo.[@pipeline().parameters.p_billing_prefix_azure_actual_n];
-DROP TABLE IF EXISTS dbo.[@pipeline().parameters.p_billing_prefix_azure_amortized_n];
+Msg 2812, Level 16, State 62, Line 3
+Could not find stored procedure '@pipeline().parameters.p_billing_prefix_azure_amortized_n'.
 
-SELECT name, create_date
-FROM sys.tables
-WHERE SCHEMA_NAME(schema_id) = 'dbo'
-ORDER BY create_date DESC;
+(1177 rows affected)
+
+Completion time: 2026-12-16T17:35:21.9380415+01:00
