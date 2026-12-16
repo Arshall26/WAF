@@ -1,74 +1,26 @@
-encore des erreurs cette fois ci c'est allé plus loin que le dernier run bon je te mets tout :
+voici le json de input de prepare_tables :
 
-Error details
-Copy_Actual_File_N
-Error code
-SqlOperationFailed
-Failure type
-User configuration issue
-Details
- Failure happened on 'Sink' side. ErrorCode=SqlOperationFailed,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=A database operation failed. Please search error to get more details.,Source=Microsoft.DataTransfer.Connectors.MSSQL,''Type=System.InvalidOperationException,Message=Cannot access destination table '[dbo].[november_2026_azure_actual_n]'.,Source=Microsoft.Data.SqlClient,''Type=Microsoft.Data.SqlClient.SqlException,Message=Invalid object name 'dbo.november_2026_azure_actual_n'.,Source=Framework Microsoft SqlClient Data Provider,' 
-Activity ID
- 15e63bbb-b22f-4e05-97bd-05cf02fd918b 
+{
+    "scripts": [
+        {
+            "parameters": [
+                {
+                    "name": "prefix",
+                    "type": "String",
+                    "value": "pipeline().parameters.p_billing_prefix",
+                    "direction": "Input"
+                }
+            ],
+            "type": "NonQuery",
+            "text": "DECLARE @t_actual_0 NVARCHAR(256) = @prefix + N'_azure_actual_0';\nDECLARE @t_actual_n NVARCHAR(256) = @prefix + N'_azure_actual_n';\nDECLARE @t_amort_n  NVARCHAR(256) = @prefix + N'_azure_amortized_n';\n\nDECLARE @cols NVARCHAR(MAX) = N'\n    [invoiceId] NVARCHAR(MAX) NULL,\n    [previousInvoiceId] NVARCHAR(MAX) NULL,\n    [billingAccountId] NVARCHAR(MAX) NULL,\n    [billingAccountName] NVARCHAR(MAX) NULL,\n    [billingProfileId] NVARCHAR(MAX) NULL,\n    [billingProfileName] NVARCHAR(MAX) NULL,\n    [invoiceSectionId] NVARCHAR(MAX) NULL,\n    [invoiceSectionName] NVARCHAR(MAX) NULL,\n    [resellerName] NVARCHAR(MAX) NULL,\n    [resellerMpnId] NVARCHAR(MAX) NULL,\n    [costCenter] NVARCHAR(MAX) NULL,\n    [billingPeriodEndDate] DATE NULL,\n    [billingPeriodStartDate] DATE NULL,\n    [servicePeriodEndDate] DATE NULL,\n    [servicePeriodStartDate] DATE NULL,\n    [date] DATE NULL,\n    [serviceFamily] NVARCHAR(MAX) NULL,\n    [productOrderId] NVARCHAR(MAX) NULL,\n    [productOrderName] NVARCHAR(MAX) NULL,\n    [consumedService] NVARCHAR(MAX) NULL,\n    [meterId] NVARCHAR(MAX) NULL,\n    [meterName] NVARCHAR(MAX) NULL,\n    [meterCategory] NVARCHAR(MAX) NULL,\n    [meterSubCategory] NVARCHAR(MAX) NULL,\n    [meterRegion] NVARCHAR(MAX) NULL,\n    [ProductId] NVARCHAR(MAX) NULL,\n    [ProductName] NVARCHAR(MAX) NULL,\n    [SubscriptionId] NVARCHAR(MAX) NULL,\n    [subscriptionName] NVARCHAR(MAX) NULL,\n    [publisherType] NVARCHAR(MAX) NULL,\n    [publisherId] NVARCHAR(MAX) NULL,\n    [publisherName] NVARCHAR(MAX) NULL,\n    [resourceGroupName] NVARCHAR(MAX) NULL,\n    [ResourceId] NVARCHAR(MAX) NULL,\n    [resourceLocation] NVARCHAR(MAX) NULL,\n    [location] NVARCHAR(MAX) NULL,\n    [effectivePrice] FLOAT NULL,\n    [quantity] FLOAT NULL,\n    [unitOfMeasure] NVARCHAR(MAX) NULL,\n    [chargeType] NVARCHAR(MAX) NULL,\n    [billingCurrency] NVARCHAR(MAX) NULL,\n    [pricingCurrency] NVARCHAR(MAX) NULL,\n    [costInBillingCurrency] FLOAT NULL,\n    [costInPricingCurrency] FLOAT NULL,\n    [costInUsd] FLOAT NULL,\n    [paygCostInBillingCurrency] FLOAT NULL,\n    [paygCostInUsd] FLOAT NULL,\n    [exchangeRatePricingToBilling] FLOAT NULL,\n    [exchangeRateDate] DATE NULL,\n    [isAzureCreditEligible] NVARCHAR(MAX) NULL,\n    [serviceInfo1] NVARCHAR(MAX) NULL,\n    [serviceInfo2] NVARCHAR(MAX) NULL,\n    [additionalInfo] NVARCHAR(MAX) NULL,\n    [tags] NVARCHAR(MAX) NULL,\n    [PayGPrice] FLOAT NULL,\n    [frequency] NVARCHAR(MAX) NULL,\n    [term] NVARCHAR(MAX) NULL,\n    [reservationId] NVARCHAR(MAX) NULL,\n    [reservationName] NVARCHAR(MAX) NULL,\n    [pricingModel] NVARCHAR(MAX) NULL,\n    [unitPrice] FLOAT NULL,\n    [costAllocationRuleName] NVARCHAR(MAX) NULL,\n    [benefitId] NVARCHAR(MAX) NULL,\n    [benefitName] NVARCHAR(MAX) NULL,\n    [provider] NVARCHAR(MAX) NULL\n';\n\nDECLARE @sql NVARCHAR(MAX) =\n    CAST(N'' AS NVARCHAR(MAX)) +\n    N'DROP TABLE IF EXISTS dbo.' + QUOTENAME(@t_actual_0) + N'; ' +\n    N'DROP TABLE IF EXISTS dbo.' + QUOTENAME(@t_actual_n) + N'; ' +\n    N'DROP TABLE IF EXISTS dbo.' + QUOTENAME(@t_amort_n)  + N'; ' +\n    N'CREATE TABLE dbo.' + QUOTENAME(@t_actual_0) + N' (' + @cols + N'); ' +\n    N'CREATE TABLE dbo.' + QUOTENAME(@t_actual_n) + N' (' + @cols + N'); ' +\n    N'CREATE TABLE dbo.' + QUOTENAME(@t_amort_n)  + N' (' + @cols + N');';\n\nEXEC sp_executesql @sql;"
+        }
+    ],
+    "scriptBlockExecutionTimeout": "02:00:00"
+}
 
-Error details
-Copy_Actual_File_N
-Error code
-SqlOperationFailed
-Failure type
-User configuration issue
-Details
- Failure happened on 'Sink' side. ErrorCode=SqlOperationFailed,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=A database operation failed. Please search error to get more details.,Source=Microsoft.DataTransfer.Connectors.MSSQL,''Type=System.InvalidOperationException,Message=Cannot access destination table '[dbo].[november_2026_azure_actual_n]'.,Source=Microsoft.Data.SqlClient,''Type=Microsoft.Data.SqlClient.SqlException,Message=Invalid object name 'dbo.november_2026_azure_actual_n'.,Source=Framework Microsoft SqlClient Data Provider,' 
-Activity ID
- 027c19b9-3a72-47a5-abca-cf8d7902f0af 
+trois tables ont été créés en effet :
 
-ainsi de suite sur tout les N
-
-ensuite 
-
-Filter_Actual_1_to_N
-Succeeded
-Filter
-12/16/2026, 5:44:08 PM
-Less than 1s
-817d44e3-ee4c-4627-8998-d4677a5e77c9
-
-
-Get_Actual_Files
-Succeeded
-Get Metadata
-12/16/2026, 5:43:59 PM
-8s
-integrationRuntimeManagedVnet (North Europe)
-5fac1458-98f9-40ed-ba8d-40fa99d2cc0d
-
-Error details
-Copy_Actual_0
-Error code
-SqlOperationFailed
-Failure type
-User configuration issue
-Details
- Failure happened on 'Sink' side. ErrorCode=SqlOperationFailed,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=A database operation failed. Please search error to get more details.,Source=Microsoft.DataTransfer.Connectors.MSSQL,''Type=System.InvalidOperationException,Message=Cannot access destination table '[dbo].[november_2026_azure_actual_0]'.,Source=Microsoft.Data.SqlClient,''Type=Microsoft.Data.SqlClient.SqlException,Message=Invalid object name 'dbo.november_2026_azure_actual_0'.,Source=Framework Microsoft SqlClient Data Provider,' 
-Activity ID
- 358452ee-a8fe-4816-95e1-19a2760bb8
-
-Error details
-Copy_Amort_All
-Error code
-SqlOperationFailed
-Failure type
-User configuration issue
-Details
- Failure happened on 'Sink' side. ErrorCode=SqlOperationFailed,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=A database operation failed. Please search error to get more details.,Source=Microsoft.DataTransfer.Connectors.MSSQL,''Type=System.InvalidOperationException,Message=Cannot access destination table '[dbo].[november_2026_azure_amortized_n]'.,Source=Microsoft.Data.SqlClient,''Type=Microsoft.Data.SqlClient.SqlException,Message=Invalid object name 'dbo.november_2026_azure_amortized_n'.,Source=Framework Microsoft SqlClient Data Provider,' 
-Activity ID
- 786681c7-a734-4e49-9cd2-459ceeeb5030 
-
-Prepare_Tables
-Succeeded
-Script
-12/16/2026, 5:42:24 PM
-1m 35s
-integrationRuntimeManagedVnet (North Europe)
-9dfae616-7d99-41b8-a896-971534cb6a5f
+pipeline().parameters.p_billing_prefix_azure_amortized_n	2026-12-16 16:43:54.423
+pipeline().parameters.p_billing_prefix_azure_actual_n	2026-12-16 16:43:54.413
+pipeline().parameters.p_billing_prefix_azure_actual_0	2026-12-16 16:43:54.390
 
